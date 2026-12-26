@@ -1,5 +1,6 @@
 
 from decimal import Decimal
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -38,6 +39,35 @@ def add_validation_messages(request, error):
     else:
         for message in error.messages:
             messages.error(request, message)
+
+
+def booking_whatsapp_url(booking):
+    phone_digits = "".join(
+        character
+        for character in booking.phone_number
+        if character.isdigit()
+    )
+    if len(phone_digits) == 10:
+        phone_digits = f"91{phone_digits}"
+    if len(phone_digits) != 12 or not phone_digits.startswith("91"):
+        return None
+
+    message = "\n".join([
+        f"Hello {booking.guest_name},",
+        "Your booking at Chandana Sai Residency:",
+        f"Room: {booking.room.room_number} ({booking.room.get_room_type_display()})",
+        f"Check-in: {booking.check_in:%d %b %Y}",
+        f"Check-out: {booking.check_out:%d %b %Y}",
+        f"Guests: {booking.number_of_guests}",
+        f"Room bill: ₹{booking.total_amount:.2f}",
+        f"Amount paid: ₹{booking.amount_paid:.2f}",
+        f"Room balance due: ₹{booking.balance_due:.2f}",
+        (
+            "Security deposit refundable after checkout inspection: "
+            f"₹{booking.deposit_balance:.2f}"
+        ),
+    ])
+    return f"https://wa.me/{phone_digits}?{urlencode({'text': message})}"
 
 
 # ---------------------------------------------------------
@@ -105,12 +135,6 @@ def home(request):
         booking_status="CHECKED_IN",
     ).select_related("room").order_by("room__room_number")
 
-    recent_bookings = Booking.objects.select_related(
-        "room"
-    ).exclude(
-        booking_status="CANCELLED"
-    ).order_by("-created_at")[:8]
-
     context = {
         "today": today,
 
@@ -137,7 +161,6 @@ def home(request):
         "today_deposit_collections": today_deposit_collections,
         "today_deposit_refunds": today_deposit_refunds,
 
-        "recent_bookings": recent_bookings,
     }
 
     return render(request, "dashboard/dashboard.html", context)
@@ -341,6 +364,8 @@ def bookings_page(request):
         )
 
     bookings = Paginator(bookings, 24).get_page(request.GET.get("page"))
+    for booking in bookings:
+        booking.whatsapp_message_url = booking_whatsapp_url(booking)
 
     context = {
         "bookings": bookings,
@@ -387,18 +412,31 @@ def booking_create(request):
 
                     # Record the initial deposit separately from room payments.
                     deposit_amount = booking.security_deposit_amount
-                    deposit_method = form.cleaned_data.get(
-                        "deposit_collection_method"
-                    )
 
                     if deposit_amount and deposit_amount > 0:
                         SecurityDepositTransaction.objects.create(
                             booking=booking,
                             transaction_type="COLLECTION",
                             amount=deposit_amount,
-                            payment_method=deposit_method,
+                            payment_method=form.cleaned_data[
+                                "room_payment_method"
+                            ],
                             transaction_date=timezone.now(),
                             notes="Initial security deposit collection.",
+                        )
+
+                    initial_payment = (
+                        form.cleaned_data.get("initial_payment_amount")
+                        or Decimal("0.00")
+                    )
+                    if initial_payment > 0:
+                        PaymentRecord.objects.create(
+                            booking=booking,
+                            amount=initial_payment,
+                            payment_method=form.cleaned_data[
+                                "room_payment_method"
+                            ],
+                            payment_date=timezone.now(),
                         )
 
                 messages.success(

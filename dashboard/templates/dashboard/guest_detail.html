@@ -10,21 +10,38 @@
 .guest-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px}
 .guest-info p{margin:4px 0}
 .muted{color:#64748b;font-size:13px}
-.booking{border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-top:14px;background:#fff}
+.booking{border:1px solid #e2e8f0;border-left:5px solid #8b5cf6;border-radius:10px;padding:18px;margin-top:14px;background:#fff}
+.booking-checked_in{border-left-color:#16834a}
+.booking-checked_out{border-left-color:#64748b}
+.booking-cancelled{border-left-color:#b42318}
 .booking-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .booking-header h3{margin:0 0 6px}
 .status-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#eef2f8;color:#334155;font-size:12px;font-weight:700}
+.status-pill-checked_in{background:#dcfce7;color:#166534}
+.status-pill-checked_out{background:#e2e8f0;color:#334155}
+.status-pill-cancelled{background:#fee2e2;color:#991b1b}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 .metric{background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #edf1f5}
 .metric small{display:block;color:#64748b;margin-bottom:4px}
+.metric-room-bill{background:#eff6ff;border-color:#bfdbfe}
+.metric-room-paid{background:#ecfdf3;border-color:#a7f3d0}
+.metric-room-balance{background:#fff7ed;border-color:#fed7aa}
+.metric-deposit-collected{background:#f5f3ff;border-color:#ddd6fe}
+.metric-deposit-refunded{background:#ecfeff;border-color:#a5f3fc}
+.metric-deposit-remaining{background:#fff1f2;border-color:#fecdd3}
 .stay-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
 .stay-details p{margin:5px 0}
 .ledger-section{margin-top:18px}
 .ledger-section h4{margin:0 0 8px}
+.ledger-room-payments h4{color:#1d4ed8}
+.ledger-deposit-transactions h4{color:#6d28d9}
 .table-wrap{overflow-x:auto}
 .guest-detail-wrap table{width:100%;border-collapse:collapse;margin-top:10px;min-width:520px}
 .guest-detail-wrap th,.guest-detail-wrap td{text-align:left;padding:9px;border-bottom:1px solid #e5eaf1}
 .guest-detail-wrap th{background:#f8fafc}
+.ledger-room-payments th{background:#eff6ff}
+.ledger-deposit-transactions th{background:#f5f3ff}
+.guest-detail-wrap tbody tr:hover{background:#f8fafc}
 .empty-row{text-align:center;color:#64748b}
 .btn{display:inline-block;padding:10px 14px;border-radius:8px;background:#eef2f8;color:#23314d;text-decoration:none;font-weight:600}
 .btn:hover,.btn:focus-visible{background:#e2e8f0;outline:2px solid #94a3b8;outline-offset:2px}
@@ -58,22 +75,22 @@
     <p class="muted">{{ bookings|length }} booking{{ bookings|length|pluralize }} found.</p>
 
     {% for booking in bookings %}
-    <div class="booking">
+    <div class="booking booking-{{ booking.booking_status|lower }}">
         <div class="booking-header">
             <div>
                 <h3>Room {{ booking.room.room_number }}</h3>
                 <p class="muted">Booking #{{ booking.id }} · Created {{ booking.created_at|date:"d M Y, h:i A" }}</p>
             </div>
-            <span class="status-pill">{{ booking.get_booking_status_display }}</span>
+            <span class="status-pill status-pill-{{ booking.booking_status|lower }}">{{ booking.get_booking_status_display }}</span>
         </div>
 
         <div class="grid">
-            <div class="metric"><small>Room bill</small><strong>₹{{ booking.total_amount|floatformat:2 }}</strong></div>
-            <div class="metric"><small>Room paid</small><strong>₹{{ booking.amount_paid|floatformat:2 }}</strong></div>
-            <div class="metric"><small>Room balance</small><strong>₹{{ booking.balance_due|floatformat:2 }}</strong></div>
-            <div class="metric"><small>Deposit collected</small><strong>₹{{ booking.deposit_collected_total|floatformat:2 }}</strong></div>
-            <div class="metric"><small>Deposit refunded</small><strong>₹{{ booking.deposit_refunded_total|floatformat:2 }}</strong></div>
-            <div class="metric"><small>Deposit remaining</small><strong>₹{{ booking.deposit_balance|floatformat:2 }}</strong></div>
+            <div class="metric metric-room-bill"><small>Room bill</small><strong>₹{{ booking.total_amount|floatformat:2 }}</strong></div>
+            <div class="metric metric-room-paid"><small>Room paid</small><strong>₹{{ booking.amount_paid|floatformat:2 }}</strong></div>
+            <div class="metric metric-room-balance"><small>Room balance</small><strong>₹{{ booking.balance_due|floatformat:2 }}</strong></div>
+            <div class="metric metric-deposit-collected"><small>Deposit collected</small><strong>₹{{ booking.deposit_collected_total|floatformat:2 }}</strong></div>
+            <div class="metric metric-deposit-refunded"><small>Deposit refunded</small><strong>₹{{ booking.deposit_refunded_total|floatformat:2 }}</strong></div>
+            <div class="metric metric-deposit-remaining"><small>Deposit remaining</small><strong>₹{{ booking.deposit_balance|floatformat:2 }}</strong></div>
         </div>
 
         <div class="stay-details">
@@ -86,7 +103,7 @@
         <p><strong>Notes:</strong> {{ booking.notes|linebreaksbr }}</p>
         {% endif %}
 
-        <section class="ledger-section" aria-label="Room payments for booking {{ booking.id }}">
+        <section class="ledger-section ledger-room-payments" aria-label="Room payments for booking {{ booking.id }}">
             <h4>Room Payments</h4>
             <div class="table-wrap">
             <table>
@@ -106,7 +123,7 @@
             </div>
         </section>
 
-        <section class="ledger-section" aria-label="Security deposit transactions for booking {{ booking.id }}">
+        <section class="ledger-section ledger-deposit-transactions" aria-label="Security deposit transactions for booking {{ booking.id }}">
             <h4>Security Deposit Transactions</h4>
             <div class="table-wrap">
             <table>

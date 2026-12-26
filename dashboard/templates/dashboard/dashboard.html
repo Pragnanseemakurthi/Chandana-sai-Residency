@@ -19,6 +19,10 @@ th{background:#f8fafc}
 .quick{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .btn{display:inline-block;padding:10px 14px;border-radius:8px;text-decoration:none;background:#2457d6;color:#fff;font-weight:600}
 .btn.alt{background:#eef2f8;color:#23314d}
+.btn-new-booking{background:#b42318;padding:15px 22px;font-size:17px}
+.btn-new-booking:hover{background:#912018}
+.btn-room-payment{background:#16834a;padding:15px 22px;font-size:17px}
+.btn-room-payment:hover{background:#126b3c}
 @media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
 @media(max-width:520px){.wrap{padding:10px}.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:20px}}
 </style>
@@ -30,9 +34,8 @@ th{background:#f8fafc}
             <p class="muted">Lodge operations overview · {{ today|date:"d M Y" }}</p>
         </div>
         <div class="quick">
-            <a class="btn" href="{% url 'booking_create' %}">+ New Booking</a>
-            <a class="btn alt" href="{% url 'payment_create' %}">+ Room Payment</a>
-            <a class="btn alt" href="{% url 'deposit_transaction_create' %}">+ Deposit</a>
+            <a class="btn btn-new-booking" href="{% url 'booking_create' %}">+ New Booking</a>
+            <a class="btn btn-room-payment" href="{% url 'payment_create' %}">+ Room Payment</a>
         </div>
     </div>
 
@@ -95,27 +98,5 @@ th{background:#f8fafc}
         </div>
     </div>
 
-    <div class="panel">
-        <h2>Recent bookings</h2>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Guest</th><th>Room</th><th>Arrival</th><th>Status</th><th>Balance</th></tr></thead>
-                <tbody>
-                {% for booking in recent_bookings %}
-                <tr>
-                    <td>{{ booking.guest_name }}</td>
-                    <td>{{ booking.room.room_number }}</td>
-                    <td>{{ booking.check_in|date:"d M Y" }}</td>
-                    <td>{{ booking.get_booking_status_display }}</td>
-                    <td>₹{{ booking.balance_due|floatformat:2 }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5">No bookings yet.</td></tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <p><a href="{% url 'bookings_page' %}">View all bookings →</a></p>
-    </div>
 </div>
 {% endblock %}

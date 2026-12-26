@@ -6,20 +6,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#172b4d">
     <title>Sign in | Chandana Sai Residency</title>
-    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}?v=3">
+    <script src="{% static 'dashboard/js/script.js' %}" defer></script>
     <style>
         body {
             min-height: 100vh;
             display: grid;
             place-items: center;
             padding: 24px;
+            background: #172b4d;
+        }
+
+        .login-background {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
             background:
-                radial-gradient(ellipse at top left, rgba(231, 197, 140, .2), transparent 38%),
-                #f3f5f8;
+                linear-gradient(135deg, rgba(13, 20, 36, .46), rgba(35, 23, 44, .34)),
+                url("{% static 'dashboard/images/venkateswara-swamy.jpg' %}") center top / cover no-repeat;
         }
 
         .login-shell {
             width: min(100%, 440px);
+            margin-left: auto;
+            margin-right: 4vw;
+            position: relative;
+            z-index: 1;
         }
 
         .login-brand {
@@ -28,14 +41,16 @@
         }
 
         .login-brand .brand-name {
-            color: #172b4d;
+            color: #fff7e8;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, .55);
         }
 
         .login-card {
             padding: 34px;
             border: 1px solid #e3e8ef;
             border-radius: 16px;
-            background: #fff;
+            background: rgba(255, 255, 255, .96);
+            backdrop-filter: blur(8px);
             box-shadow: 0 16px 40px rgba(23, 43, 77, .09);
         }
 
@@ -124,6 +139,10 @@
                 padding: 16px;
             }
 
+            .login-shell {
+                margin: 0 auto;
+            }
+
             .login-card {
                 padding: 25px 20px;
             }
@@ -131,10 +150,12 @@
     </style>
 </head>
 <body>
+    <div class="login-background" role="img" aria-label="Lord Venkateswara Swamy"></div>
+    {% include "dashboard/loading_overlay.html" %}
     <main class="login-shell">
         <header class="login-brand">
             <div class="brand-name">CHANDANA SAI RESIDENCY</div>
-            <div class="brand-subtitle">LODGE MANAGEMENT SYSTEM</div>
+            <div class="brand-subtitle">Aswaraopet</div>
         </header>
 
         <section class="login-card" aria-labelledby="login-title">

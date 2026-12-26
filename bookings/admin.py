@@ -1,5 +1,7 @@
 
+from django import forms
 from django.contrib import admin, messages
+from django.db import models
 from django.utils import timezone
 from .models import (
     Booking,
@@ -67,6 +69,15 @@ def check_out_guests(modeladmin, request, queryset):
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
     exclude = ('id_proof_type',)
+    formfield_overrides = {
+        models.DecimalField: {
+            "widget": forms.NumberInput(attrs={
+                "min": "0",
+                "step": "1",
+                "inputmode": "numeric",
+            }),
+        },
+    }
 
     list_display = (
         'guest_name',
@@ -99,6 +110,15 @@ class BookingAdmin(admin.ModelAdmin):
 
 @admin.register(PaymentRecord)
 class PaymentRecordAdmin(admin.ModelAdmin):
+    formfield_overrides = {
+        models.DecimalField: {
+            "widget": forms.NumberInput(attrs={
+                "min": "0",
+                "step": "1",
+                "inputmode": "numeric",
+            }),
+        },
+    }
 
     list_display = (
         'booking',
@@ -124,6 +144,15 @@ class PaymentRecordAdmin(admin.ModelAdmin):
 
 @admin.register(SecurityDepositTransaction)
 class SecurityDepositTransactionAdmin(admin.ModelAdmin):
+    formfield_overrides = {
+        models.DecimalField: {
+            "widget": forms.NumberInput(attrs={
+                "min": "0",
+                "step": "1",
+                "inputmode": "numeric",
+            }),
+        },
+    }
     list_display = (
         'booking',
         'transaction_type',

@@ -6,6 +6,7 @@
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px}
 .field{margin:15px 0}
 .field label{display:block;font-weight:600;margin-bottom:6px}
+.field-label{display:block;font-weight:600;margin-bottom:6px}
 .field input,.field select,.field textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:8px}
 .errorlist{color:#b42318}
 .help{font-size:13px;color:#64748b}
@@ -31,8 +32,16 @@
 
             {% for field in form %}
             <div class="field">
+                {% if field.name == "payment_method" %}
+                <div class="field-label">{{ field.label }}</div>
+                {% else %}
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% endif %}
+                {% if field.name == "payment_method" %}
+                {% include "dashboard/includes/payment_method_options.html" %}
+                {% else %}
                 {{ field }}
+                {% endif %}
                 {{ field.errors }}
             </div>
             {% endfor %}

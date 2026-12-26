@@ -5,6 +5,8 @@ from django.db import models
 from django.db.models import Sum
 from django.utils import timezone
 
+from config.validators import validate_whole_rupees
+
 
 ZERO = Decimal("0.00")
 
@@ -54,6 +56,7 @@ class Booking(models.Model):
         max_digits=10,
         decimal_places=2,
         default=ZERO,
+        validators=[validate_whole_rupees],
     )
 
     # This is the initially entered deposit amount, not a room payment.
@@ -63,6 +66,7 @@ class Booking(models.Model):
         decimal_places=2,
         default=ZERO,
         verbose_name="Security Deposit Amount",
+        validators=[validate_whole_rupees],
     )
 
     # Retained temporarily for compatibility with older records.
@@ -79,6 +83,7 @@ class Booking(models.Model):
         max_digits=10,
         decimal_places=2,
         default=ZERO,
+        validators=[validate_whole_rupees],
     )
 
     payment_status = models.CharField(
@@ -217,7 +222,11 @@ class PaymentRecord(models.Model):
         related_name="payments",
     )
 
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[validate_whole_rupees],
+    )
 
     payment_method = models.CharField(
         max_length=10,
@@ -312,7 +321,11 @@ class SecurityDepositTransaction(models.Model):
         choices=TRANSACTION_TYPES,
     )
 
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[validate_whole_rupees],
+    )
 
     payment_method = models.CharField(
         max_length=10,

@@ -5,15 +5,26 @@
 
 {% block extrastyle %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'dashboard/css/admin.css' %}">
+    <link rel="stylesheet" href="{% static 'dashboard/css/admin.css' %}?v=3">
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="{% static 'dashboard/js/script.js' %}" defer></script>
 {% endblock %}
 
 {% block branding %}
 <div id="site-name">
     <a href="{% url 'admin:index' %}">CHANDANA SAI RESIDENCY</a>
+    <div id="site-location">Aswaraopet</div>
 </div>
 {% endblock %}
 
 {% block nav-global %}
 <a class="reception-link" href="{% url 'dashboard' %}">← Reception dashboard</a>
+{% endblock %}
+
+{% block footer %}
+    {{ block.super }}
+    {% include "dashboard/loading_overlay.html" %}
 {% endblock %}

@@ -21,8 +21,9 @@ class RoomForm(forms.ModelForm):
                 "class": "form-control",
             }),
             "price_per_night": forms.NumberInput(attrs={
-                "min": "0.01",
-                "step": "0.01",
+                "min": "1",
+                "step": "1",
+                "inputmode": "numeric",
                 "placeholder": "Price per night",
                 "class": "form-control",
             }),

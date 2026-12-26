@@ -5,13 +5,19 @@
 .wrap{max-width:1200px;margin:auto;padding:20px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:18px}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:17px}
-.card h3{margin:0 0 8px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:17px;font-weight:700;color:#2f2419;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;box-shadow:0 3px 12px rgba(23,43,77,.08)}
+.card.room-type-deluxe{background:#fff1d6;border-color:#e2c89b}
+.card.room-type-suite{background:#d7b89d;border-color:#b99170}
+.card h3{margin:0 0 8px;font-size:20px;color:#2f2419}
+.card p{color:#3f3a33;font-size:14px;line-height:1.4}
+.card .muted{color:#4a5568;font-size:14px}
+.card.room-type-suite .muted{color:#493527}
 .muted{color:#64748b;font-size:13px}
 .status{display:inline-block;border-radius:20px;padding:5px 9px;background:#e8eefc;color:#2448a0;font-size:12px;font-weight:700}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .btn{padding:8px 11px;border-radius:7px;text-decoration:none;border:0;cursor:pointer;background:#eef2f8;color:#23314d;font-weight:600;font-size:13px}
-.primary{background:#2457d6;color:white}
+.primary{background:#c4b5fd;color:#312e81}
+.primary:hover{background:#b8a7f7}
 .warning{background:#fff1d6;color:#8a4b08}
 .danger{background:#fee4e2;color:#b42318}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -22,23 +28,22 @@
     <div class="head">
         <div>
             <h1>Rooms</h1>
-            <p class="muted">Room availability, current guests and upcoming bookings.</p>
         </div>
         <a class="btn primary" href="{% url 'room_create' %}">+ Add Room</a>
     </div>
 
     <div class="grid">
         {% for item in room_rows %}
-        <div class="card">
+        <div class="card room-type-{{ item.room.room_type|lower }}">
             <h3>Room {{ item.room.room_number }}</h3>
             <p class="muted">{{ item.room.get_room_type_display }} · ₹{{ item.room.price_per_night|floatformat:2 }} / night</p>
             <span class="status">{{ item.room.get_status_display }}</span>
 
             {% if item.current_booking %}
-                <p><strong>Current guest:</strong> {{ item.current_booking.guest_name }}</p>
+                <p><strong>Current guest:</strong> {{ item.current_booking.guest_name }} <span class="muted">· {{ item.current_booking.phone_number }}</span></p>
                 <p class="muted">Since {{ item.current_booking.check_in_at|date:"d M Y, h:i A" }}</p>
             {% elif item.next_booking %}
-                <p><strong>Upcoming:</strong> {{ item.next_booking.guest_name }}</p>
+                <p><strong>Upcoming:</strong> {{ item.next_booking.guest_name }} <span class="muted">· {{ item.next_booking.phone_number }}</span></p>
                 <p class="muted">Arrival {{ item.next_booking.check_in|date:"d M Y" }}</p>
             {% else %}
                 <p class="muted">No current or upcoming booking shown.</p>

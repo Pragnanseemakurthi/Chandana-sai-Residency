@@ -9,17 +9,18 @@
 
     <title>{% block title %}Chandana Sai Residency{% endblock %}</title>
 
-    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}?v=3">
     <script src="{% static 'dashboard/js/script.js' %}" defer></script>
 
     {% block extra_head %}{% endblock %}
 </head>
 
-<body>
+<body class="page-{{ request.resolver_match.url_name|default:'dashboard' }}">
+{% include "dashboard/loading_overlay.html" %}
 <header class="topbar">
     <div class="brand">
         <div class="brand-name">CHANDANA SAI RESIDENCY</div>
-        <div class="brand-subtitle">LODGE MANAGEMENT SYSTEM</div>
+        <div class="brand-subtitle">Aswaraopet</div>
     </div>
 
     <form method="post" action="{% url 'logout' %}">

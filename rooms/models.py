@@ -1,5 +1,7 @@
 from django.db import models
 
+from config.validators import validate_whole_rupees
+
 
 class Room(models.Model):
 
@@ -26,7 +28,8 @@ class Room(models.Model):
 
     price_per_night = models.DecimalField(
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
+        validators=[validate_whole_rupees],
     )
 
     status = models.CharField(

@@ -12,8 +12,11 @@ from bookings.forms import (
 )
 from bookings.models import (
     Booking,
+    PaymentRecord,
     SecurityDepositTransaction,
 )
+from config.validators import validate_whole_rupees
+from rooms.forms import RoomForm
 from rooms.models import Room
 
 
@@ -28,9 +31,89 @@ class PaymentMethodLabelTests(TestCase):
             booking_form.fields["id_proof"].label,
             "Aadhaar card number",
         )
+        self.assertNotIn("deposit_collection_method", booking_form.fields)
         self.assertEqual(
-            booking_form.fields["deposit_collection_method"].label,
+            booking_form.fields["room_payment_method"].label,
             "Payment method",
+        )
+        self.assertEqual(
+            booking_form.fields["room_payment_method"].widget.input_type,
+            "radio",
+        )
+        self.assertEqual(
+            list(booking_form.fields)[-2:],
+            ["room_payment_method", "notes"],
+        )
+        state_values = dict(booking_form.fields["guest_state"].choices)
+        self.assertIn("Telangana", state_values)
+        self.assertNotIn("Puducherry", state_values)
+        self.assertEqual(
+            booking_form.fields["initial_payment_amount"].label,
+            "Amount paid",
+        )
+        self.assertEqual(
+            booking_form.fields["phone_number"].widget.attrs["pattern"],
+            r"[6-9][0-9]{9}",
+        )
+        self.assertEqual(
+            booking_form.fields["phone_number"].widget.attrs["maxlength"],
+            "10",
+        )
+        self.assertEqual(
+            booking_form.fields["initial_payment_amount"].widget.input_type,
+            "text",
+        )
+        self.assertEqual(
+            booking_form.fields["total_amount"].widget.input_type,
+            "text",
+        )
+        self.assertEqual(
+            booking_form.fields["security_deposit_amount"].widget.input_type,
+            "text",
+        )
+        self.assertEqual(
+            booking_form.fields["number_of_guests"].widget.input_type,
+            "text",
+        )
+        self.assertEqual(
+            payment_form.fields["amount"].widget.attrs["step"],
+            "1",
+        )
+        self.assertEqual(
+            payment_form.fields["payment_method"].widget.input_type,
+            "radio",
+        )
+        self.assertIn(
+            ("CASH", "Cash"),
+            payment_form.fields["payment_method"].choices,
+        )
+        self.assertIn(
+            ("UPI", "UPI"),
+            payment_form.fields["payment_method"].choices,
+        )
+        self.assertEqual(
+            deposit_form.fields["amount"].widget.attrs["step"],
+            "1",
+        )
+        self.assertEqual(
+            deposit_form.fields["payment_method"].widget.input_type,
+            "radio",
+        )
+        for field_name in (
+            "total_amount",
+            "security_deposit_amount",
+            "initial_payment_amount",
+        ):
+            self.assertIn(
+                booking_form[field_name].value(),
+                ("", None),
+            )
+        self.assertFalse(
+            booking_form.fields["security_deposit_amount"].required
+        )
+        self.assertEqual(
+            RoomForm().fields["price_per_night"].widget.attrs["step"],
+            "1",
         )
         self.assertEqual(
             payment_form.fields["payment_method"].label,
@@ -40,6 +123,27 @@ class PaymentMethodLabelTests(TestCase):
             deposit_form.fields["payment_method"].label,
             "Payment method",
         )
+
+
+class WholeRupeeAmountTests(TestCase):
+    def test_every_money_field_rejects_fractional_rupees(self):
+        money_fields = (
+            Booking._meta.get_field("total_amount"),
+            Booking._meta.get_field("security_deposit_amount"),
+            Booking._meta.get_field("amount_paid"),
+            PaymentRecord._meta.get_field("amount"),
+            SecurityDepositTransaction._meta.get_field("amount"),
+            Room._meta.get_field("price_per_night"),
+        )
+
+        for field in money_fields:
+            with self.subTest(field=field.name, model=field.model.__name__):
+                with self.assertRaises(ValidationError):
+                    field.clean(Decimal("10.01"), None)
+                self.assertEqual(
+                    field.clean(Decimal("10"), None),
+                    Decimal("10"),
+                )
 
 
 class SecurityDepositTests(TestCase):

@@ -31,7 +31,67 @@
 }
 
 body {
-    background: var(--body-bg);
+    background-color: var(--body-bg);
+    background-image:
+        linear-gradient(135deg, rgba(23, 43, 77, .25), rgba(74, 47, 94, .12)),
+        url("../images/backgrounds/admin.jpg");
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background: rgba(15, 23, 42, .34);
+    backdrop-filter: blur(2px);
+}
+
+.loading-overlay[hidden] {
+    display: none;
+}
+
+.loading-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    color: #172b4d;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .18);
+}
+
+.loading-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #dbe5f4;
+    border-top-color: #2457d6;
+    border-radius: 50%;
+    animation: loading-spin .75s linear infinite;
+}
+
+@keyframes loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 #header {
@@ -48,6 +108,13 @@ body {
     font-size: 19px;
     font-weight: 800;
     letter-spacing: .07em;
+}
+
+#site-location {
+    margin-top: 2px;
+    color: #d5dce7;
+    font-size: 11px;
+    letter-spacing: .12em;
 }
 
 #user-tools {
@@ -77,6 +144,8 @@ body {
 
 #content {
     padding: 28px 32px;
+    background: rgba(230, 241, 255, .48);
+    backdrop-filter: blur(6px);
 }
 
 #content h1 {

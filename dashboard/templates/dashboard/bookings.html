@@ -20,8 +20,10 @@
 .booking-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:15px;margin-top:18px}
 .booking-card{border:1px solid #e2e8f0;border-left:4px solid #8093ae;border-radius:12px;background:#fff;overflow:hidden}
 .booking-card.booked{border-left-color:#2457d6}
-.booking-card.checked-in{border-left-color:#16834a}
-.booking-card.checked-out{border-left-color:#64748b}
+.booking-card.checked-in{border-left-color:#16834a;background:#e5f5e9}
+.booking-card.checked-out{border-left-color:#b42318;background:#fde8e7}
+.booking-card.checked-in .booking-top:hover{background:#d7efde}
+.booking-card.checked-out .booking-top:hover{background:#f8d9d7}
 .booking-card.cancelled{border-left-color:#b42318}
 .booking-top{padding:17px;display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .booking-top:hover{background:#f8fafc}
@@ -83,7 +85,6 @@ th{background:#f8fafc;color:#475569}
     <div class="page-head">
         <div>
             <h1>Guest Bookings</h1>
-            <div class="muted">Bookings, room payments and refundable deposits</div>
         </div>
         <div class="actions">
             <a class="btn btn-add-booking" href="{% url 'booking_create' %}">+ New Booking</a>
@@ -220,7 +221,7 @@ th{background:#f8fafc;color:#475569}
             <p class="muted">No room payments recorded.</p>
             {% endif %}
             {% if booking.balance_due > 0 and booking.booking_status != "CANCELLED" %}
-                <a class="btn btn-secondary" href="{% url 'payment_create' %}?booking={{ booking.id }}">Record room payment</a>
+                <a class="btn btn-secondary" href="{% url 'payment_create' %}?booking={{ booking.id }}">Record balance payment</a>
             {% endif %}
         </div>
 
@@ -257,6 +258,9 @@ th{background:#f8fafc;color:#475569}
         <div class="section">
             <div class="section-heading"><h4>Booking actions</h4></div>
             <div class="actions">
+                {% if booking.whatsapp_message_url %}
+                    <a class="btn btn-success" href="{{ booking.whatsapp_message_url }}" target="_blank" rel="noopener noreferrer">Send details via WhatsApp</a>
+                {% endif %}
                 {% if booking.booking_status == "BOOKED" %}
                     <a class="btn btn-secondary" href="{% url 'booking_edit' booking.id %}">Edit booking</a>
                     <form method="post" action="{% url 'check_in_booking' booking.id %}">

@@ -1,0 +1,10 @@
+<div class="payment-method-options" role="radiogroup" aria-label="{{ field.label }}">
+    {% for option in field %}
+    {% if option.data.value %}
+    <label class="payment-method-option">
+        {{ option.tag }}
+        <span>{{ option.choice_label }}</span>
+    </label>
+    {% endif %}
+    {% endfor %}
+</div>

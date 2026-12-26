@@ -8,7 +8,11 @@
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-weight:600;font-size:14px}
+.field-label{font-weight:600;font-size:14px}
 .field input,.field select,.field textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+.phone-input{display:flex}
+.phone-prefix{display:flex;align-items:center;padding:0 12px;border:1px solid #cbd5e1;border-right:0;border-radius:8px 0 0 8px;background:#f8fafc;color:#334155;font-size:15px;font-weight:600}
+.phone-input input{min-width:0;border-radius:0 8px 8px 0}
 .field textarea{min-height:90px}
 .full{grid-column:1/-1}
 .help{font-size:12px;color:#64748b}
@@ -24,7 +28,7 @@
 <div class="form-wrap">
     <div class="form-card">
         <h1>{{ page_title|default:"Booking" }}</h1>
-        <p class="help">Enter guest details, room, dates and room bill. Security deposit is recorded separately from room payments.</p>
+        <p class="help">Enter guest details, room, dates and room bill. Initial room payments and security deposits are recorded separately.</p>
 
         <form method="post">
             {% csrf_token %}
@@ -33,8 +37,21 @@
             <div class="form-grid">
                 {% for field in form %}
                 <div class="field {% if field.name == 'notes' %}full{% endif %}">
+                    {% if field.name == "room_payment_method" %}
+                    <div class="field-label">{{ field.label }}</div>
+                    {% else %}
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% endif %}
+                    {% if field.name == "phone_number" %}
+                    <div class="phone-input">
+                        <span class="phone-prefix" aria-hidden="true">+91</span>
+                        {{ field }}
+                    </div>
+                    {% elif field.name == "room_payment_method" %}
+                    {% include "dashboard/includes/payment_method_options.html" %}
+                    {% else %}
                     {{ field }}
+                    {% endif %}
                     {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
                     {{ field.errors }}
                 </div>

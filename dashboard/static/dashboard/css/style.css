@@ -6,12 +6,69 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #f3f5f8;
+    --content-surface: rgba(228, 243, 255, .46);
+    background-color: #f3f5f8;
+    background-image:
+        linear-gradient(135deg, rgba(23, 43, 77, .24), rgba(22, 107, 85, .12)),
+        url("../images/backgrounds/dashboard.jpg");
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
     color: #202b3c;
 }
 
+body.page-rooms_page,
+body.page-room_create,
+body.page-room_edit {
+    --content-surface: rgba(255, 242, 216, .48);
+    background-image:
+        linear-gradient(135deg, rgba(110, 68, 48, .24), rgba(35, 77, 110, .12)),
+        url("../images/backgrounds/rooms.jpg");
+}
+
+body.page-bookings_page {
+    --content-surface: rgba(242, 235, 255, .48);
+    background-image:
+        linear-gradient(135deg, rgba(46, 49, 107, .24), rgba(111, 55, 82, .12)),
+        url("../images/backgrounds/bookings.jpg");
+}
+
+body.page-booking_create,
+body.page-booking_edit {
+    --content-surface: rgba(229, 244, 255, .48);
+    background-image:
+        linear-gradient(135deg, rgba(74, 50, 94, .24), rgba(23, 74, 95, .12)),
+        url("../images/backgrounds/booking-form.jpg");
+}
+
+body.page-payments_page,
+body.page-payment_create,
+body.page-payment_detail {
+    --content-surface: rgba(223, 247, 250, .48);
+    background-image:
+        linear-gradient(135deg, rgba(20, 79, 103, .24), rgba(36, 87, 160, .12)),
+        url("../images/backgrounds/payments.jpg");
+}
+
+body.page-deposit_transactions_page,
+body.page-deposit_transaction_create,
+body.page-refund_security_deposit {
+    --content-surface: rgba(255, 242, 213, .48);
+    background-image:
+        linear-gradient(135deg, rgba(119, 69, 31, .24), rgba(65, 74, 40, .12)),
+        url("../images/backgrounds/deposits.jpg");
+}
+
+body.page-guests_page,
+body.page-guest_detail {
+    --content-surface: rgba(255, 231, 239, .48);
+    background-image:
+        linear-gradient(135deg, rgba(107, 45, 72, .24), rgba(69, 59, 107, .12)),
+        url("../images/backgrounds/guests.jpg");
+}
+
 .topbar {
-    background: #172b4d;
+    background: linear-gradient(110deg, #172b4d, #304d76 58%, #60456f);
     color: white;
     padding: 17px 26px;
     display: flex;
@@ -51,10 +108,11 @@ body {
 
 .sidebar {
     width: 225px;
-    background: white;
+    background: rgba(255, 255, 255, .86);
     padding: 22px 14px;
     border-right: 1px solid #e6eaf0;
     flex-shrink: 0;
+    backdrop-filter: blur(12px);
 }
 
 .sidebar a {
@@ -68,16 +126,22 @@ body {
 }
 
 .sidebar a:hover {
-    background: #edf3f9;
-    color: #176b55;
+    background: linear-gradient(100deg, #e0f2fe, #f3e8ff);
+    color: #4c1d95;
 }
 
 .content {
     padding: 28px;
-    width: 100%;
+    flex: 1;
+    width: auto;
     min-width: 0;
     max-width: 1400px;
-    margin: 0 auto;
+    margin: 18px;
+    border: 1px solid rgba(255, 255, 255, .7);
+    border-radius: 20px;
+    background: var(--content-surface);
+    box-shadow: 0 16px 42px rgba(23, 43, 77, .12);
+    backdrop-filter: blur(7px);
 }
 
 .page-heading {
@@ -100,8 +164,13 @@ body {
     margin-bottom: 24px;
 }
 
+.cards > .card:nth-child(4n + 1) { border-top: 4px solid #4484d8; }
+.cards > .card:nth-child(4n + 2) { border-top: 4px solid #2e9b70; }
+.cards > .card:nth-child(4n + 3) { border-top: 4px solid #dc8a39; }
+.cards > .card:nth-child(4n) { border-top: 4px solid #8b5fc4; }
+
 .card, .panel {
-    background: white;
+    background: rgba(255, 255, 255, .96);
     padding: 21px;
     border-radius: 12px;
     border: 1px solid #e9edf2;
@@ -243,6 +312,66 @@ input {
     max-width: 100%;
 }
 
+input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.payment-method-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.payment-method-option {
+    position: relative;
+    display: flex;
+    min-width: 140px;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #23314d;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.field .payment-method-option {
+    display: flex;
+    margin: 0;
+}
+
+.payment-method-option:hover {
+    border-color: #94a3b8;
+}
+
+.payment-method-option:focus-within {
+    outline: 3px solid rgba(36, 87, 214, .2);
+    outline-offset: 2px;
+}
+
+.payment-method-option:has(input:checked) {
+    border-color: #16834a;
+    background: #f0fdf4;
+}
+
+.payment-method-option input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+}
+
 .footer {
     text-align: center;
     color: #8993a2;
@@ -250,7 +379,60 @@ input {
     padding: 25px 10px;
 }
 
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background: rgba(15, 23, 42, .34);
+    backdrop-filter: blur(2px);
+}
+
+.loading-overlay[hidden] {
+    display: none;
+}
+
+.loading-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    color: #172b4d;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .18);
+}
+
+.loading-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #dbe5f4;
+    border-top-color: #2457d6;
+    border-radius: 50%;
+    animation: loading-spin .75s linear infinite;
+}
+
+@keyframes loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-spinner {
+        animation-duration: 1.5s;
+    }
+}
+
 @media(max-width: 760px) {
+    body {
+        background-attachment: scroll;
+    }
+
     .layout {
         display: block;
     }
@@ -272,6 +454,7 @@ input {
 
     .content {
         padding: 17px;
+        margin: 10px;
     }
 
     .page-heading h1 {
