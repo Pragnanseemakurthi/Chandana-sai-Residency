@@ -83,5 +83,12 @@ th{background:#f8fafc}
             </tbody>
         </table>
     </div>
+    {% if transactions.paginator.num_pages > 1 %}
+    <nav class="panel" aria-label="Transactions pagination" style="display:flex;justify-content:center;gap:8px;align-items:center">
+        {% if transactions.has_previous %}<a class="btn" style="background:#eef2f8;color:#23314d" href="?page={{ transactions.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}">Previous</a>{% endif %}
+        <span class="muted">Page {{ transactions.number }} of {{ transactions.paginator.num_pages }}</span>
+        {% if transactions.has_next %}<a class="btn" style="background:#eef2f8;color:#23314d" href="?page={{ transactions.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
 </div>
 {% endblock %}

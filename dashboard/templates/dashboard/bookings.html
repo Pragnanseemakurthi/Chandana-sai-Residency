@@ -90,6 +90,7 @@ th{background:#f8fafc;color:#475569}
             <a class="btn btn-secondary" href="{% url 'payment_create' %}">+ Room Payment</a>
             <a class="btn btn-secondary" href="{% url 'deposit_transaction_create' %}">+ Deposit Transaction</a>
         </div>
+
     </div>
 
     <div class="panel">
@@ -289,5 +290,12 @@ th{background:#f8fafc;color:#475569}
     <div class="panel empty">No bookings found.</div>
     {% endfor %}
     </div>
+    {% if bookings.paginator.num_pages > 1 %}
+    <nav class="panel" aria-label="Bookings pagination" style="display:flex;justify-content:center;gap:8px;align-items:center">
+        {% if bookings.has_previous %}<a class="btn btn-secondary" href="?page={{ bookings.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Previous</a>{% endif %}
+        <span class="muted">Page {{ bookings.number }} of {{ bookings.paginator.num_pages }}</span>
+        {% if bookings.has_next %}<a class="btn btn-secondary" href="?page={{ bookings.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
 </div>
 {% endblock %}

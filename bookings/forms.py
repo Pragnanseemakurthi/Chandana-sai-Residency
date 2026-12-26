@@ -185,7 +185,7 @@ class PaymentRecordForm(forms.ModelForm):
 
         self.fields["booking"].queryset = Booking.objects.exclude(
             booking_status="CANCELLED"
-        ).order_by("-created_at")
+        ).select_related("room").order_by("-created_at")
 
         self.fields["payment_date"].input_formats = [
             "%Y-%m-%dT%H:%M",
@@ -255,7 +255,7 @@ class SecurityDepositTransactionForm(forms.ModelForm):
 
         self.fields["booking"].queryset = Booking.objects.exclude(
             booking_status="CANCELLED"
-        ).order_by("-created_at")
+        ).select_related("room").order_by("-created_at")
 
         self.fields["transaction_date"].input_formats = [
             "%Y-%m-%dT%H:%M",

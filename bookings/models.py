@@ -98,6 +98,12 @@ class Booking(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["booking_status", "-created_at"]),
+            models.Index(fields=["room", "booking_status", "check_in"]),
+            models.Index(fields=["phone_number"]),
+            models.Index(fields=["payment_status"]),
+        ]
 
     def clean(self):
         super().clean()
@@ -169,15 +175,27 @@ class Booking(models.Model):
 
     @property
     def deposit_collected_total(self):
-        return self.deposit_transactions.filter(
-            transaction_type="COLLECTION"
-        ).aggregate(total=Sum("amount"))["total"] or ZERO
+        transactions = self.deposit_transactions.all()
+        return sum(
+            (
+                transaction.amount
+                for transaction in transactions
+                if transaction.transaction_type == "COLLECTION"
+            ),
+            ZERO,
+        )
 
     @property
     def deposit_refunded_total(self):
-        return self.deposit_transactions.filter(
-            transaction_type="REFUND"
-        ).aggregate(total=Sum("amount"))["total"] or ZERO
+        transactions = self.deposit_transactions.all()
+        return sum(
+            (
+                transaction.amount
+                for transaction in transactions
+                if transaction.transaction_type == "REFUND"
+            ),
+            ZERO,
+        )
 
     @property
     def deposit_balance(self):
@@ -217,6 +235,10 @@ class PaymentRecord(models.Model):
 
     class Meta:
         ordering = ["-payment_date", "-id"]
+        indexes = [
+            models.Index(fields=["payment_date"]),
+            models.Index(fields=["booking", "-payment_date"]),
+        ]
 
     def clean(self):
         super().clean()
@@ -309,6 +331,10 @@ class SecurityDepositTransaction(models.Model):
 
     class Meta:
         ordering = ["-transaction_date", "-id"]
+        indexes = [
+            models.Index(fields=["transaction_date"]),
+            models.Index(fields=["booking", "transaction_type"]),
+        ]
 
     def clean(self):
         super().clean()

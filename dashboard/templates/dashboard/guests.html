@@ -62,5 +62,12 @@ th{background:#f8fafc}
             </tbody>
         </table>
     </div>
+    {% if guests.paginator.num_pages > 1 %}
+    <nav class="panel" aria-label="Guest pagination" style="display:flex;justify-content:center;gap:8px;align-items:center">
+        {% if guests.has_previous %}<a class="btn" style="background:#eef2f8;color:#23314d" href="?page={{ guests.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}">Previous</a>{% endif %}
+        <span class="muted">Page {{ guests.number }} of {{ guests.paginator.num_pages }}</span>
+        {% if guests.has_next %}<a class="btn" style="background:#eef2f8;color:#23314d" href="?page={{ guests.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
 </div>
 {% endblock %}

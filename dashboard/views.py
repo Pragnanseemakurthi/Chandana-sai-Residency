@@ -5,7 +5,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, Max, Q, Sum
+from django.core.paginator import Paginator
+from django.db.models import Count, Max, Prefetch, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -48,19 +49,23 @@ def home(request):
     today = timezone.localdate()
 
     active_rooms = Room.objects.filter(is_active=True)
-
-    total_rooms = active_rooms.count()
-    available_rooms = active_rooms.filter(status="AVAILABLE").count()
-    occupied_rooms = active_rooms.filter(status="OCCUPIED").count()
-    maintenance_rooms = active_rooms.filter(status="MAINTENANCE").count()
+    room_counts = active_rooms.aggregate(
+        total_rooms=Count("id"),
+        available_rooms=Count("id", filter=Q(status="AVAILABLE")),
+        occupied_rooms=Count("id", filter=Q(status="OCCUPIED")),
+        maintenance_rooms=Count("id", filter=Q(status="MAINTENANCE")),
+    )
 
     active_bookings = Booking.objects.exclude(
         booking_status__in=["CANCELLED", "CHECKED_OUT"]
     )
-
-    total_pending = sum(
-        (booking.balance_due for booking in active_bookings),
-        Decimal("0.00"),
+    pending_totals = active_bookings.aggregate(
+        total_amount=Sum("total_amount"),
+        amount_paid=Sum("amount_paid"),
+    )
+    total_pending = (
+        (pending_totals["total_amount"] or Decimal("0.00"))
+        - (pending_totals["amount_paid"] or Decimal("0.00"))
     )
 
     today_payments = PaymentRecord.objects.filter(
@@ -109,10 +114,10 @@ def home(request):
     context = {
         "today": today,
 
-        "total_rooms": total_rooms,
-        "available_rooms": available_rooms,
-        "occupied_rooms": occupied_rooms,
-        "maintenance_rooms": maintenance_rooms,
+        "total_rooms": room_counts["total_rooms"],
+        "available_rooms": room_counts["available_rooms"],
+        "occupied_rooms": room_counts["occupied_rooms"],
+        "maintenance_rooms": room_counts["maintenance_rooms"],
 
         "total_bookings": Booking.objects.exclude(
             booking_status="CANCELLED"
@@ -146,21 +151,29 @@ def home(request):
 def rooms_page(request):
     rooms = Room.objects.filter(
         is_active=True
+    ).prefetch_related(
+        Prefetch(
+            "bookings",
+            queryset=Booking.objects.filter(
+                booking_status="CHECKED_IN",
+            ).order_by("-check_in_at"),
+            to_attr="current_bookings",
+        ),
+        Prefetch(
+            "bookings",
+            queryset=Booking.objects.filter(
+                booking_status="BOOKED",
+                check_in__gte=timezone.localdate(),
+            ).order_by("check_in", "id"),
+            to_attr="next_bookings",
+        ),
     ).order_by("room_number")
 
     room_rows = []
 
     for room in rooms:
-        current_booking = Booking.objects.filter(
-            room=room,
-            booking_status="CHECKED_IN",
-        ).order_by("-check_in_at").first()
-
-        next_booking = Booking.objects.filter(
-            room=room,
-            booking_status="BOOKED",
-            check_in__gte=timezone.localdate(),
-        ).order_by("check_in").first()
+        current_booking = room.current_bookings[0] if room.current_bookings else None
+        next_booking = room.next_bookings[0] if room.next_bookings else None
 
         room_rows.append({
             "room": room,
@@ -326,6 +339,8 @@ def bookings_page(request):
         bookings = bookings.filter(
             booking_status=selected_status
         )
+
+    bookings = Paginator(bookings, 24).get_page(request.GET.get("page"))
 
     context = {
         "bookings": bookings,
@@ -680,6 +695,7 @@ def payments_page(request):
         payments.aggregate(total=Sum("amount"))["total"]
         or Decimal("0.00")
     )
+    payments = Paginator(payments, 25).get_page(request.GET.get("page"))
 
     return render(
         request,
@@ -797,6 +813,10 @@ def deposit_transactions_page(request):
         ).aggregate(total=Sum("amount"))["total"]
         or Decimal("0.00")
     )
+    transactions = Paginator(
+        transactions,
+        25,
+    ).get_page(request.GET.get("page"))
 
     return render(
         request,
@@ -951,6 +971,8 @@ def guests_page(request):
             Q(guest_name__icontains=search)
             | Q(phone_number__icontains=search)
         )
+
+    guests = Paginator(guests, 25).get_page(request.GET.get("page"))
 
     return render(
         request,

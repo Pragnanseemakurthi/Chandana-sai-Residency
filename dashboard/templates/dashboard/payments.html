@@ -68,5 +68,12 @@ th{background:#f8fafc}
             </tbody>
         </table>
     </div>
+    {% if payments.paginator.num_pages > 1 %}
+    <nav class="panel" aria-label="Payments pagination" style="display:flex;justify-content:center;gap:8px;align-items:center">
+        {% if payments.has_previous %}<a class="btn" style="background:#eef2f8;color:#23314d" href="?page={{ payments.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}">Previous</a>{% endif %}
+        <span class="muted">Page {{ payments.number }} of {{ payments.paginator.num_pages }}</span>
+        {% if payments.has_next %}<a class="btn" style="background:#eef2f8;color:#23314d" href="?page={{ payments.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
 </div>
 {% endblock %}

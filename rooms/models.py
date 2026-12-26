@@ -37,5 +37,10 @@ class Room(models.Model):
 
     is_active = models.BooleanField(default=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=["is_active", "status", "room_number"]),
+        ]
+
     def __str__(self):
         return f"Room {self.room_number}"
