@@ -31,6 +31,8 @@ When deployed on Vercel, `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are ad
 
 Vercel cannot connect to the PostgreSQL container or a database running on your computer. Add Neon’s pooled `DATABASE_URL` to the Vercel project environment variables for both Preview and Production deployments. Django uses it in preference to the individual `DB_*` settings and requires SSL for URL-based connections. The local `.env` file is not deployed to Vercel. Redeploy and run Django migrations against the Neon database.
 
+Vercel collects Django static files during the build when `STATIC_ROOT` is configured and serves them from its CDN. After changing static-file settings, redeploy so the CDN receives the latest CSS and JavaScript.
+
 The Neon CLI writes `DATABASE_URL` to `.env`; Django uses it automatically for local runs too. For direct database configuration without a URL, set `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT`. `DB_HOST` must be a database hostname, not `127.0.0.1`, `localhost`, or the Docker service name `db`, when connecting from outside Docker.
 
 ## Common commands
