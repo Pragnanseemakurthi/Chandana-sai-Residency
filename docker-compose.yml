@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-lodge_db}
+      POSTGRES_USER: ${DB_USER:-reception_data}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-development-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-reception_data} -d ${DB_NAME:-lodge_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    command:
+      - /bin/sh
+      - -c
+      - |
+        python manage.py migrate &&
+        python manage.py shell -c '
+        import os
+        from django.contrib.auth import get_user_model
+
+        user_model = get_user_model()
+        username = os.environ["DJANGO_SUPERUSER_USERNAME"]
+        if not user_model.objects.filter(username=username).exists():
+            user_model.objects.create_superuser(
+                username=username,
+                email=os.environ.get("DJANGO_SUPERUSER_EMAIL", ""),
+                password=os.environ["DJANGO_SUPERUSER_PASSWORD"],
+            )
+        ' &&
+        python manage.py runserver 0.0.0.0:8000
+    environment:
+      DB_NAME: ${DB_NAME:-lodge_db}
+      DB_USER: ${DB_USER:-reception_data}
+      DB_PASSWORD: ${DB_PASSWORD:-local-development-password}
+      DB_HOST: db
+      DB_PORT: 5432
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-docker-development-only}
+      DJANGO_DEBUG: "True"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      TIME_ZONE: ${TIME_ZONE:-Asia/Kolkata}
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-admin}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-}
+      DJANGO_SUPERUSER_PASSWORD: "${DJANGO_SUPERUSER_PASSWORD:?Set DJANGO_SUPERUSER_PASSWORD in .env}"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
