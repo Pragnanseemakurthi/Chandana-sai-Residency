@@ -29,6 +29,10 @@ The Compose configuration supplies the database host as `db` and enables Django 
 
 When deployed on Vercel, `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are added to Django's allowed hosts automatically. For a custom domain, add it to `DJANGO_ALLOWED_HOSTS` in the Vercel project environment variables as a comma-separated hostname (without `https://`).
 
+Vercel cannot connect to the PostgreSQL container or a database running on your computer. Add Neon’s pooled `DATABASE_URL` to the Vercel project environment variables for both Preview and Production deployments. Django uses it in preference to the individual `DB_*` settings and requires SSL for URL-based connections. The local `.env` file is not deployed to Vercel. Redeploy and run Django migrations against the Neon database.
+
+The Neon CLI writes `DATABASE_URL` to `.env`; Django uses it automatically for local runs too. For direct database configuration without a URL, set `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT`. `DB_HOST` must be a database hostname, not `127.0.0.1`, `localhost`, or the Docker service name `db`, when connecting from outside Docker.
+
 ## Common commands
 
 Run these from the repository folder:
