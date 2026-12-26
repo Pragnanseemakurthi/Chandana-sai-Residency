@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Chandana Sai Residency{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'dashboard/css/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}">CHANDANA SAI RESIDENCY</a>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+<a class="reception-link" href="{% url 'dashboard' %}">← Reception dashboard</a>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#172554">
+    <meta name="description" content="Chandana Sai Residency lodge management system">
+
+    <title>{% block title %}Chandana Sai Residency{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}">
+    <script src="{% static 'dashboard/js/script.js' %}" defer></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-name">CHANDANA SAI RESIDENCY</div>
+        <div class="brand-subtitle">LODGE MANAGEMENT SYSTEM</div>
+    </div>
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-button">Log out</button>
+    </form>
+</header>
+
+<div class="layout">
+    <nav class="sidebar">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'rooms_page' %}">Rooms</a>
+        <a href="{% url 'bookings_page' %}">Bookings</a>
+        <a href="{% url 'payments_page' %}">Room Payments</a>
+        <a href="{% url 'guests_page' %}">Guests</a>
+        <a href="{% url 'deposit_transactions_page' %}">Security Deposit Ledger</a>
+        <a href="/admin/">Administration</a>
+    </nav>
+
+    <main class="content">
+        {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                    <div class="message {% if message.tags == 'error' %}error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="footer">
+            © {% now "Y" %} Chandana Sai Residency
+            · Lodge Management System
+        </footer>
+    </main>
+</div>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

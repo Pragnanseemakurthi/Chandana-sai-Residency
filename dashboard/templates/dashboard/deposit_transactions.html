@@ -1,0 +1,87 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<style>
+.wrap{max-width:1200px;margin:auto;padding:20px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 15px;border-radius:8px;text-decoration:none;background:#2457d6;color:#fff;font-weight:600}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:16px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{background:#f8fafc;border-radius:9px;padding:14px}
+.metric small{display:block;color:#64748b;margin-bottom:6px}
+.metric strong{font-size:22px}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;min-width:230px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf1;white-space:nowrap}
+th{background:#f8fafc}
+.muted{color:#64748b;font-size:13px}
+.collection{color:#16834a;font-weight:700}
+.refund{color:#b45309;font-weight:700}
+@media(max-width:650px){.wrap{padding:10px}.metrics{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+    <div class="head">
+        <div>
+            <h1>Security Deposit Ledger</h1>
+            <p class="muted">Collections and refunds are tracked separately from room payments.</p>
+        </div>
+        <a class="btn" href="{% url 'deposit_transaction_create' %}">+ New Deposit Transaction</a>
+    </div>
+
+    <div class="metrics">
+        <div class="metric"><small>Total collected</small><strong>₹{{ total_collected|floatformat:2 }}</strong></div>
+        <div class="metric"><small>Total refunded</small><strong>₹{{ total_refunded|floatformat:2 }}</strong></div>
+        <div class="metric"><small>Deposit balance held</small><strong>₹{{ deposit_balance_total|floatformat:2 }}</strong></div>
+    </div>
+
+    <div class="panel">
+        <form method="get" class="search">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search guest, phone, room or reference">
+            <button class="btn" type="submit">Search</button>
+            <a class="btn" style="background:#eef2f8;color:#23314d" href="{% url 'deposit_transactions_page' %}">Clear</a>
+        </form>
+    </div>
+
+    <div class="panel table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date & time</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Transaction</th>
+                    <th>Amount</th>
+                    <th>Payment method</th>
+                    <th>Reference</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in transactions %}
+                <tr>
+                    <td>{{ item.transaction_date|date:"d M Y, h:i A" }}</td>
+                    <td>{{ item.booking.guest_name }}<br><span class="muted">{{ item.booking.phone_number }}</span></td>
+                    <td>{{ item.booking.room.room_number }}</td>
+                    <td>
+                        {% if item.transaction_type == "COLLECTION" %}
+                            <span class="collection">Collected</span>
+                        {% else %}
+                            <span class="refund">Refunded</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>₹{{ item.amount|floatformat:2 }}</strong></td>
+                    <td>{{ item.get_payment_method_display }}</td>
+                    <td>{{ item.transaction_reference|default:"—" }}</td>
+                    <td>{{ item.notes|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align:center;padding:25px">No deposit transactions recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

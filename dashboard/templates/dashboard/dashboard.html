@@ -1,0 +1,121 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<style>
+.wrap{max-width:1300px;margin:auto;padding:20px}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.muted{color:#64748b;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.metric{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:17px}
+.metric small{display:block;color:#64748b;margin-bottom:8px}
+.metric strong{font-size:25px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:17px;margin-bottom:15px}
+.panel h2{margin-top:0;font-size:19px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e5eaf1}
+th{background:#f8fafc}
+.table-wrap{overflow-x:auto}
+.quick{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-block;padding:10px 14px;border-radius:8px;text-decoration:none;background:#2457d6;color:#fff;font-weight:600}
+.btn.alt{background:#eef2f8;color:#23314d}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
+@media(max-width:520px){.wrap{padding:10px}.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:20px}}
+</style>
+
+<div class="wrap">
+    <div class="head">
+        <div>
+            <h1>Chandana Sai Residency</h1>
+            <p class="muted">Lodge operations overview · {{ today|date:"d M Y" }}</p>
+        </div>
+        <div class="quick">
+            <a class="btn" href="{% url 'booking_create' %}">+ New Booking</a>
+            <a class="btn alt" href="{% url 'payment_create' %}">+ Room Payment</a>
+            <a class="btn alt" href="{% url 'deposit_transaction_create' %}">+ Deposit</a>
+        </div>
+    </div>
+
+    <div class="metrics">
+        <div class="metric"><small>Active rooms</small><strong>{{ total_rooms }}</strong></div>
+        <div class="metric"><small>Available rooms</small><strong>{{ available_rooms }}</strong></div>
+        <div class="metric"><small>Occupied rooms</small><strong>{{ occupied_rooms }}</strong></div>
+        <div class="metric"><small>Maintenance</small><strong>{{ maintenance_rooms }}</strong></div>
+        <div class="metric"><small>Active bookings</small><strong>{{ total_bookings }}</strong></div>
+        <div class="metric"><small>Today's arrivals</small><strong>{{ today_arrivals_count }}</strong></div>
+        <div class="metric"><small>Today's departures</small><strong>{{ today_departures_count }}</strong></div>
+        <div class="metric"><small>Room balance outstanding</small><strong>₹{{ total_pending|floatformat:2 }}</strong></div>
+    </div>
+
+    <div class="columns">
+        <div class="panel">
+            <h2>Today's room payments</h2>
+            <strong style="font-size:25px;color:#16834a">₹{{ today_room_payments|floatformat:2 }}</strong>
+            <p class="muted">Room payments received today. Deposit collections and refunds are excluded.</p>
+        </div>
+        <div class="panel">
+            <h2>Today's deposit activity</h2>
+            <p>Collected: <strong>₹{{ today_deposit_collections|floatformat:2 }}</strong></p>
+            <p>Refunded: <strong>₹{{ today_deposit_refunds|floatformat:2 }}</strong></p>
+            <p class="muted">Security deposits are tracked separately from room revenue.</p>
+        </div>
+    </div>
+
+    <div class="columns">
+        <div class="panel">
+            <h2>Today's arrivals</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Guest</th><th>Room</th><th>Phone</th></tr></thead>
+                    <tbody>
+                    {% for booking in today_arrivals %}
+                    <tr><td>{{ booking.guest_name }}</td><td>{{ booking.room.room_number }}</td><td>{{ booking.phone_number }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="3">No arrivals scheduled today.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Today's departures</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Guest</th><th>Room</th><th>Phone</th></tr></thead>
+                    <tbody>
+                    {% for booking in today_departures %}
+                    <tr><td>{{ booking.guest_name }}</td><td>{{ booking.room.room_number }}</td><td>{{ booking.phone_number }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="3">No departures scheduled today.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Recent bookings</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Guest</th><th>Room</th><th>Arrival</th><th>Status</th><th>Balance</th></tr></thead>
+                <tbody>
+                {% for booking in recent_bookings %}
+                <tr>
+                    <td>{{ booking.guest_name }}</td>
+                    <td>{{ booking.room.room_number }}</td>
+                    <td>{{ booking.check_in|date:"d M Y" }}</td>
+                    <td>{{ booking.get_booking_status_display }}</td>
+                    <td>₹{{ booking.balance_due|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">No bookings yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p><a href="{% url 'bookings_page' %}">View all bookings →</a></p>
+    </div>
+</div>
+{% endblock %}

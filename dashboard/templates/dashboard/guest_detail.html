@@ -1,0 +1,134 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ guest.guest_name }} - Guest Details{% endblock %}
+
+{% block content %}
+<style>
+.guest-detail-wrap{max-width:1100px;margin:auto;padding:20px}
+.guest-detail-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin:16px 0}
+.guest-detail-card h1{margin:0 0 10px}
+.guest-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px}
+.guest-info p{margin:4px 0}
+.muted{color:#64748b;font-size:13px}
+.booking{border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-top:14px;background:#fff}
+.booking-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.booking-header h3{margin:0 0 6px}
+.status-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#eef2f8;color:#334155;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.metric{background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #edf1f5}
+.metric small{display:block;color:#64748b;margin-bottom:4px}
+.stay-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.stay-details p{margin:5px 0}
+.ledger-section{margin-top:18px}
+.ledger-section h4{margin:0 0 8px}
+.table-wrap{overflow-x:auto}
+.guest-detail-wrap table{width:100%;border-collapse:collapse;margin-top:10px;min-width:520px}
+.guest-detail-wrap th,.guest-detail-wrap td{text-align:left;padding:9px;border-bottom:1px solid #e5eaf1}
+.guest-detail-wrap th{background:#f8fafc}
+.empty-row{text-align:center;color:#64748b}
+.btn{display:inline-block;padding:10px 14px;border-radius:8px;background:#eef2f8;color:#23314d;text-decoration:none;font-weight:600}
+.btn:hover,.btn:focus-visible{background:#e2e8f0;outline:2px solid #94a3b8;outline-offset:2px}
+@media(max-width:650px){
+.guest-detail-wrap{padding:10px}
+.guest-info,.grid,.stay-details{grid-template-columns:1fr}
+.booking{padding:14px}
+.guest-detail-wrap table{min-width:480px}
+}
+</style>
+
+<div class="guest-detail-wrap">
+    <a class="btn" href="{% url 'guests_page' %}" aria-label="Back to guest records">← Back to Guests</a>
+
+    <section class="guest-detail-card" aria-labelledby="guest-name">
+        <h1 id="guest-name">{{ guest.guest_name }}</h1>
+        <div class="guest-info">
+            <p><strong>Phone:</strong> {{ guest.phone_number }}</p>
+            {% if guest.guest_place or guest.guest_state %}
+            <p><strong>Place:</strong>
+                {{ guest.guest_place|default:"—" }}{% if guest.guest_state %}, {{ guest.guest_state }}{% endif %}
+            </p>
+            {% endif %}
+            {% if guest.id_proof %}
+            <p><strong>Aadhaar card number:</strong> {{ guest.id_proof }}{% if guest.id_verified %} (Verified){% endif %}</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <h2>Booking History</h2>
+    <p class="muted">{{ bookings|length }} booking{{ bookings|length|pluralize }} found.</p>
+
+    {% for booking in bookings %}
+    <div class="booking">
+        <div class="booking-header">
+            <div>
+                <h3>Room {{ booking.room.room_number }}</h3>
+                <p class="muted">Booking #{{ booking.id }} · Created {{ booking.created_at|date:"d M Y, h:i A" }}</p>
+            </div>
+            <span class="status-pill">{{ booking.get_booking_status_display }}</span>
+        </div>
+
+        <div class="grid">
+            <div class="metric"><small>Room bill</small><strong>₹{{ booking.total_amount|floatformat:2 }}</strong></div>
+            <div class="metric"><small>Room paid</small><strong>₹{{ booking.amount_paid|floatformat:2 }}</strong></div>
+            <div class="metric"><small>Room balance</small><strong>₹{{ booking.balance_due|floatformat:2 }}</strong></div>
+            <div class="metric"><small>Deposit collected</small><strong>₹{{ booking.deposit_collected_total|floatformat:2 }}</strong></div>
+            <div class="metric"><small>Deposit refunded</small><strong>₹{{ booking.deposit_refunded_total|floatformat:2 }}</strong></div>
+            <div class="metric"><small>Deposit remaining</small><strong>₹{{ booking.deposit_balance|floatformat:2 }}</strong></div>
+        </div>
+
+        <div class="stay-details">
+            <p><strong>Scheduled stay:</strong> {{ booking.check_in|date:"d M Y" }} to {{ booking.check_out|date:"d M Y" }}</p>
+            <p><strong>Guests:</strong> {{ booking.number_of_guests }}</p>
+            <p><strong>Actual check-in:</strong> {{ booking.check_in_at|date:"d M Y, h:i A"|default:"Not checked in" }}</p>
+            <p><strong>Actual checkout:</strong> {{ booking.check_out_at|date:"d M Y, h:i A"|default:"Not checked out" }}</p>
+        </div>
+        {% if booking.notes %}
+        <p><strong>Notes:</strong> {{ booking.notes|linebreaksbr }}</p>
+        {% endif %}
+
+        <section class="ledger-section" aria-label="Room payments for booking {{ booking.id }}">
+            <h4>Room Payments</h4>
+            <div class="table-wrap">
+            <table>
+                <thead><tr><th>Date & time</th><th>Amount</th><th>Payment method</th></tr></thead>
+                <tbody>
+                    {% for payment in booking.payments.all %}
+                    <tr>
+                        <td>{{ payment.payment_date|date:"d M Y, h:i A" }}</td>
+                        <td>₹{{ payment.amount|floatformat:2 }}</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="empty-row">No room payments.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </section>
+
+        <section class="ledger-section" aria-label="Security deposit transactions for booking {{ booking.id }}">
+            <h4>Security Deposit Transactions</h4>
+            <div class="table-wrap">
+            <table>
+                <thead><tr><th>Date & time</th><th>Type</th><th>Amount</th><th>Payment method</th></tr></thead>
+                <tbody>
+                    {% for item in booking.deposit_transactions.all %}
+                    <tr>
+                        <td>{{ item.transaction_date|date:"d M Y, h:i A" }}</td>
+                        <td>{{ item.get_transaction_type_display }}</td>
+                        <td>₹{{ item.amount|floatformat:2 }}</td>
+                        <td>{{ item.get_payment_method_display }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty-row">No deposit transactions.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </section>
+    </div>
+    {% empty %}
+    <div class="card">No booking history found for this guest.</div>
+    {% endfor %}
+</div>
+{% endblock %}

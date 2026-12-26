@@ -1,0 +1,53 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<style>
+.form-wrap{max-width:900px;margin:25px auto;padding:20px}
+.form-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px}
+.form-card h1{margin-top:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:14px}
+.field input,.field select,.field textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+.field textarea{min-height:90px}
+.full{grid-column:1/-1}
+.help{font-size:12px;color:#64748b}
+.errorlist{color:#b42318;margin:3px 0;padding-left:18px}
+.form-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{padding:11px 17px;border:0;border-radius:8px;text-decoration:none;cursor:pointer;font-weight:600}
+.primary{background:#2457d6;color:#fff}
+.secondary{background:#eef2f8;color:#23314d}
+.notice{background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:12px;margin:15px 0;color:#1e40af}
+@media(max-width:600px){.form-wrap{padding:10px}.form-card{padding:16px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+
+<div class="form-wrap">
+    <div class="form-card">
+        <h1>{{ page_title|default:"Booking" }}</h1>
+        <p class="help">Enter guest details, room, dates and room bill. Security deposit is recorded separately from room payments.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+
+            <div class="form-grid">
+                {% for field in form %}
+                <div class="field {% if field.name == 'notes' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+            </div>
+
+            
+
+            <div class="form-actions">
+                <button class="btn primary" type="submit">Save Booking</button>
+                <a class="btn secondary" href="{% url 'bookings_page' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

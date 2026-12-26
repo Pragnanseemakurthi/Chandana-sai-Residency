@@ -1,0 +1,47 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<style>
+.wrap{max-width:760px;margin:25px auto;padding:15px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px}
+.field{margin:15px 0}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:8px}
+.errorlist{color:#b42318}
+.help{font-size:13px;color:#64748b}
+.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:12px;border-radius:8px;margin:12px 0}
+.actions{display:flex;gap:10px;margin-top:20px}
+.btn{padding:11px 16px;border:0;border-radius:8px;text-decoration:none;cursor:pointer;font-weight:600}
+.primary{background:#2457d6;color:#fff}
+.secondary{background:#eef2f8;color:#23314d}
+</style>
+
+<div class="wrap">
+    <div class="card">
+        <h1>{{ page_title|default:"Security Deposit Transaction" }}</h1>
+        <p class="help">Record a deposit collection or refund. This will never change the room payment balance.</p>
+
+        <div class="notice">
+            Refunds cannot exceed the deposit amount actually collected minus previous refunds.
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+
+            <div class="actions">
+                <button class="btn primary" type="submit">Save Deposit Transaction</button>
+                <a class="btn secondary" href="{% url 'deposit_transactions_page' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

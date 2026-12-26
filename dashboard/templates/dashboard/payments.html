@@ -1,0 +1,72 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<style>
+.wrap{max-width:1200px;margin:auto;padding:20px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.btn{display:inline-block;padding:10px 15px;border-radius:8px;text-decoration:none;background:#2457d6;color:#fff;font-weight:600}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:16px}
+.summary{font-size:25px;font-weight:700;color:#16834a}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;min-width:230px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf1;white-space:nowrap}
+th{background:#f8fafc}
+.table-wrap{overflow-x:auto}
+.muted{color:#64748b;font-size:13px}
+</style>
+
+<div class="wrap">
+    <div class="head">
+        <div>
+            <h1>Room Payments</h1>
+            <p class="muted">Payments received against room bills only. Security deposits are shown separately.</p>
+        </div>
+        <a class="btn" href="{% url 'payment_create' %}">+ Record Payment</a>
+    </div>
+
+    <div class="panel">
+        <div class="muted">Total room payments recorded</div>
+        <div class="summary">₹{{ total_received|floatformat:2 }}</div>
+    </div>
+
+    <div class="panel">
+        <form method="get" class="search">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search guest, phone, room or UPI reference">
+            <button class="btn" type="submit">Search</button>
+            <a class="btn" style="background:#eef2f8;color:#23314d" href="{% url 'payments_page' %}">Clear</a>
+        </form>
+    </div>
+
+    <div class="panel table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date & time</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Amount</th>
+                    <th>Payment method</th>
+                    <th>Reference</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.payment_date|date:"d M Y, h:i A" }}</td>
+                    <td>{{ payment.booking.guest_name }}<br><span class="muted">{{ payment.booking.phone_number }}</span></td>
+                    <td>{{ payment.booking.room.room_number }}</td>
+                    <td><strong>₹{{ payment.amount|floatformat:2 }}</strong></td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td>{{ payment.transaction_reference|default:"—" }}</td>
+                    <td><a href="{% url 'payment_detail' payment.id %}">View</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align:center;padding:25px">No room payments found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

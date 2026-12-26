@@ -1,0 +1,66 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<style>
+.wrap{max-width:1100px;margin:auto;padding:20px}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-top:16px}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;min-width:230px}
+.btn{padding:10px 14px;border-radius:8px;text-decoration:none;background:#2457d6;color:#fff;border:0;font-weight:600;cursor:pointer}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf1;white-space:nowrap}
+th{background:#f8fafc}
+.muted{font-size:13px;color:#64748b}
+</style>
+
+<div class="wrap">
+    <div class="head">
+        <div>
+            <h1>Guest Records</h1>
+            <p class="muted">Guest visit history and total room payments recorded.</p>
+        </div>
+        <a class="btn" href="{% url 'booking_create' %}">+ New Booking</a>
+    </div>
+
+    <div class="panel">
+        <form method="get" class="search">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search guest name or phone number">
+            <button class="btn" type="submit">Search</button>
+            <a class="btn" style="background:#eef2f8;color:#23314d" href="{% url 'guests_page' %}">Clear</a>
+        </form>
+    </div>
+
+    <div class="panel table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Guest</th>
+                    <th>Phone</th>
+                    <th>Total visits</th>
+                    <th>Last scheduled arrival</th>
+                    <th>Total room payments</th>
+                    <th>History</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for guest in guests %}
+                <tr>
+                    <td><strong>{{ guest.guest_name }}</strong></td>
+                    <td>{{ guest.phone_number }}</td>
+                    <td>{{ guest.total_bookings }}</td>
+                    <td>{{ guest.last_visit|date:"d M Y"|default:"—" }}</td>
+                    <td>₹{{ guest.total_paid|default:"0.00"|floatformat:2 }}</td>
+                    <td>
+                        <a href="{% url 'guest_detail' %}?phone={{ guest.phone_number|urlencode }}">View history</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center;padding:25px">No guest records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

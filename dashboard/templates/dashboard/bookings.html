@@ -1,0 +1,293 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<style>
+.page-wrap{max-width:1400px;margin:auto;padding:20px}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.page-head h1{margin:0;font-size:26px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 15px;border-radius:8px;text-decoration:none;border:0;cursor:pointer;font-weight:600;font-size:14px}
+.btn-primary{background:#2457d6;color:#fff}
+.btn-add-booking{background:#b42318;color:#fff;padding:14px 22px;font-size:16px}
+.btn-add-booking:hover{background:#912018}
+.btn-secondary{background:#eef2f8;color:#23314d}
+.btn-success{background:#16834a;color:#fff}
+.btn-warning{background:#b7791f;color:#fff}
+.btn-danger{background:#b42318;color:#fff}
+.panel{background:#fff;border:1px solid #e5eaf1;border-radius:12px;padding:16px;margin-bottom:20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.filters input,.filters select{padding:10px;border:1px solid #cbd5e1;border-radius:8px;min-width:180px}
+.booking-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:15px;margin-top:18px}
+.booking-card{border:1px solid #e2e8f0;border-left:4px solid #8093ae;border-radius:12px;background:#fff;overflow:hidden}
+.booking-card.booked{border-left-color:#2457d6}
+.booking-card.checked-in{border-left-color:#16834a}
+.booking-card.checked-out{border-left-color:#64748b}
+.booking-card.cancelled{border-left-color:#b42318}
+.booking-top{padding:17px;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.booking-top:hover{background:#f8fafc}
+.booking-top:focus-visible{outline:3px solid #9ab5f5;outline-offset:-3px}
+.booking-top::-webkit-details-marker{display:none}
+.booking-top{list-style:none;cursor:pointer}
+.booking-top h3{margin:0 0 6px;font-size:18px;color:#172b4d}
+.guest-details{display:grid;gap:3px;min-width:0;width:100%}
+.booking-id{margin-top:3px}
+.booking-statuses{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left;width:100%}
+.booking-summary-meta{margin-top:8px}
+.summary-balance{font-size:13px;font-weight:700}
+.view-details{display:flex;align-items:center;justify-content:flex-start;gap:5px;width:100%;margin-top:0;color:#2457d6;font-size:12px;font-weight:700}
+.hide-details{display:none}
+.booking-card[open] .show-details{display:none}
+.booking-card[open] .hide-details{display:inline}
+.expand-indicator{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e8eefc;font-size:15px;line-height:1}
+.booking-card[open] .expand-indicator{transform:rotate(45deg)}
+.booking-details{border-top:1px solid #edf0f4}
+.muted{color:#64748b;font-size:13px;line-height:1.5}
+.status{display:inline-block;padding:6px 11px;border-radius:20px;background:#e8eefc;color:#2448a0;font-size:12px;font-weight:700}
+.status.checked-in{background:#e6f5ed;color:#176b43}
+.status.checked-out{background:#eef1f5;color:#475569}
+.status.cancelled{background:#fef0ef;color:#b42318}
+.payment-status{font-size:12px;font-weight:600;color:#475569}
+.section{padding:18px 17px;border-top:1px solid #edf0f4}
+.section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.section h4{margin:0;color:#23314d;font-size:15px}
+.section-note{color:#64748b;font-size:12px}
+.booking-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metric{background:#f5f7fb;padding:13px 14px;border:1px solid #edf0f5;border-radius:10px;min-width:0}
+.metric small{display:block;color:#64748b;margin-bottom:6px;font-size:12px;line-height:1.35}
+.metric strong{font-size:17px;color:#23314d}
+.stay-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stay-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f5f7fb;padding:14px;border:1px solid #edf0f5;border-radius:10px}
+.stay-label{display:block;color:#64748b;font-size:12px;margin-bottom:4px}
+.stay-item strong{font-size:16px;color:#23314d}
+.stay-symbol{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:#e8eefc;color:#2457d6;font-size:17px;font-weight:700}
+.balance-due{color:#b42318}
+.balance-clear{color:#16834a}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e8edf3;white-space:nowrap}
+th{background:#f8fafc;color:#475569}
+.section p{margin:10px 0}
+.section>.btn{margin-top:12px}
+.inline-form{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline-form input[type=number]{width:110px;padding:8px;border:1px solid #cbd5e1;border-radius:7px}
+.inline-form select{padding:8px;border:1px solid #cbd5e1;border-radius:7px}
+.confirm-label{font-size:12px;color:#9a3412;display:flex;align-items:center;gap:5px}
+.empty{padding:28px;text-align:center;color:#64748b}
+@media(max-width:1000px){.booking-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.booking-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.page-wrap{padding:10px}.booking-list,.booking-grid,.stay-grid{grid-template-columns:1fr}.page-head h1{font-size:22px}.btn{padding:9px 11px}.booking-top,.section{padding:15px}}
+</style>
+
+<div class="page-wrap">
+    <div class="page-head">
+        <div>
+            <h1>Guest Bookings</h1>
+            <div class="muted">Bookings, room payments and refundable deposits</div>
+        </div>
+        <div class="actions">
+            <a class="btn btn-add-booking" href="{% url 'booking_create' %}">+ New Booking</a>
+            <a class="btn btn-secondary" href="{% url 'payment_create' %}">+ Room Payment</a>
+            <a class="btn btn-secondary" href="{% url 'deposit_transaction_create' %}">+ Deposit Transaction</a>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form method="get" class="filters">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search guest, phone, room or ID">
+            <select name="status">
+                <option value="">All booking statuses</option>
+                {% for value,label in status_choices %}
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">Search</button>
+            <a class="btn btn-secondary" href="{% url 'bookings_page' %}">Clear</a>
+        </form>
+    </div>
+
+    <div class="booking-list">
+    {% for booking in bookings %}
+    <details class="booking-card {% if booking.booking_status == 'BOOKED' %}booked{% elif booking.booking_status == 'CHECKED_IN' %}checked-in{% elif booking.booking_status == 'CHECKED_OUT' %}checked-out{% elif booking.booking_status == 'CANCELLED' %}cancelled{% endif %}">
+        <summary class="booking-top">
+            <div class="guest-details">
+                <h3>{{ booking.guest_name }} <span class="muted">· Room {{ booking.room.room_number }}</span></h3>
+                <div class="muted">{{ booking.phone_number }}{% if booking.guest_place %} · {{ booking.guest_place }}{% endif %}{% if booking.guest_state %}, {{ booking.guest_state }}{% endif %}</div>
+                <div class="muted booking-summary-meta">Booking #{{ booking.id }} · {{ booking.check_in|date:"d M Y" }} – {{ booking.check_out|date:"d M Y" }}</div>
+            </div>
+            <div class="booking-statuses">
+                <span class="status {% if booking.booking_status == 'CHECKED_IN' %}checked-in{% elif booking.booking_status == 'CHECKED_OUT' %}checked-out{% elif booking.booking_status == 'CANCELLED' %}cancelled{% endif %}">{{ booking.get_booking_status_display }}</span>
+                <div class="payment-status">{{ booking.get_payment_status_display }}</div>
+                <div class="summary-balance {% if booking.balance_due > 0 %}balance-due{% else %}balance-clear{% endif %}">
+                    Balance due ₹{{ booking.balance_due|floatformat:2 }}
+                </div>
+                <span class="view-details">
+                    <span class="show-details">View details</span>
+                    <span class="hide-details">Hide details</span>
+                    <span class="expand-indicator" aria-hidden="true">+</span>
+                </span>
+            </div>
+        </summary>
+        <div class="booking-details">
+
+        <section class="section">
+            <div class="section-heading">
+                <h4>Stay dates</h4>
+                <span class="section-note">Actual times appear after check-in or checkout</span>
+            </div>
+            <div class="stay-grid">
+                <div class="stay-item">
+                    <div>
+                        <span class="stay-label">Arrival</span>
+                        <strong>{{ booking.check_in|date:"d M Y" }}</strong>
+                        {% if booking.check_in_at %}<div class="muted">Checked in {{ booking.check_in_at|date:"d M Y, h:i A" }}</div>{% endif %}
+                    </div>
+                    <span class="stay-symbol" aria-hidden="true">↘</span>
+                </div>
+                <div class="stay-item">
+                    <div>
+                        <span class="stay-label">Departure</span>
+                        <strong>{{ booking.check_out|date:"d M Y" }}</strong>
+                        {% if booking.check_out_at %}<div class="muted">Checked out {{ booking.check_out_at|date:"d M Y, h:i A" }}</div>{% endif %}
+                    </div>
+                    <span class="stay-symbol" aria-hidden="true">↗</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <h4>Room bill</h4>
+                <span class="section-note">Room charges and payments only</span>
+            </div>
+            <div class="booking-grid room-grid">
+                <div class="metric">
+                    <small>Total room bill</small>
+                    <strong>₹{{ booking.total_amount|floatformat:2 }}</strong>
+                </div>
+                <div class="metric">
+                    <small>Paid toward room</small>
+                    <strong>₹{{ booking.amount_paid|floatformat:2 }}</strong>
+                </div>
+                <div class="metric">
+                    <small>Room balance due</small>
+                    <strong class="{% if booking.balance_due > 0 %}balance-due{% else %}balance-clear{% endif %}">₹{{ booking.balance_due|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <h4>Security deposit</h4>
+                <span class="section-note">Separate from the room bill</span>
+            </div>
+            <div class="booking-grid">
+                <div class="metric">
+                    <small>Deposit collected</small>
+                    <strong>₹{{ booking.deposit_collected_total|floatformat:2 }}</strong>
+                </div>
+                <div class="metric">
+                    <small>Deposit refunded</small>
+                    <strong>₹{{ booking.deposit_refunded_total|floatformat:2 }}</strong>
+                </div>
+                <div class="metric">
+                    <small>Still refundable</small>
+                    <strong>₹{{ booking.deposit_balance|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <div class="section">
+            <div class="section-heading"><h4>Room payment history</h4></div>
+            {% if booking.payments.all %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Date & time</th><th>Amount</th><th>Payment method</th><th>Reference</th></tr></thead>
+                    <tbody>
+                    {% for payment in booking.payments.all %}
+                        <tr>
+                            <td>{{ payment.payment_date|date:"d M Y, h:i A" }}</td>
+                            <td>₹{{ payment.amount|floatformat:2 }}</td>
+                            <td>{{ payment.get_payment_method_display }}</td>
+                            <td>{{ payment.transaction_reference|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="muted">No room payments recorded.</p>
+            {% endif %}
+            {% if booking.balance_due > 0 and booking.booking_status != "CANCELLED" %}
+                <a class="btn btn-secondary" href="{% url 'payment_create' %}?booking={{ booking.id }}">Record room payment</a>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <div class="section-heading"><h4>Security deposit history</h4></div>
+            {% if booking.deposit_transactions.all %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Date & time</th><th>Transaction</th><th>Amount</th><th>Payment method</th><th>Reference</th></tr></thead>
+                    <tbody>
+                    {% for item in booking.deposit_transactions.all %}
+                        <tr>
+                            <td>{{ item.transaction_date|date:"d M Y, h:i A" }}</td>
+                            <td>{{ item.get_transaction_type_display }}</td>
+                            <td>₹{{ item.amount|floatformat:2 }}</td>
+                            <td>{{ item.get_payment_method_display }}</td>
+                            <td>{{ item.transaction_reference|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="muted">No deposit transactions recorded.</p>
+            {% endif %}
+            {% if booking.booking_status != "CANCELLED" %}
+                <a class="btn btn-secondary" href="{% url 'deposit_transaction_create' %}?booking={{ booking.id }}&type=COLLECTION">Record collection</a>
+                {% if booking.deposit_balance > 0 %}
+                    <a class="btn btn-warning" href="{% url 'deposit_transaction_create' %}?booking={{ booking.id }}&type=REFUND">Record refund</a>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <div class="section-heading"><h4>Booking actions</h4></div>
+            <div class="actions">
+                {% if booking.booking_status == "BOOKED" %}
+                    <a class="btn btn-secondary" href="{% url 'booking_edit' booking.id %}">Edit booking</a>
+                    <form method="post" action="{% url 'check_in_booking' booking.id %}">
+                        {% csrf_token %}
+                        <button class="btn btn-success" type="submit">Check in guest</button>
+                    </form>
+                {% elif booking.booking_status == "CHECKED_IN" %}
+                    <form method="post" action="{% url 'check_out_booking' booking.id %}" class="inline-form">
+                        {% csrf_token %}
+                        {% if booking.balance_due > 0 %}
+                            <label class="confirm-label">
+                                <input type="checkbox" name="confirm_outstanding_balance" value="yes" required>
+                                I confirm checkout 
+                            </label>
+                        {% endif %}
+                        <button class="btn btn-warning" type="submit">Check out guest</button>
+                    </form>
+                {% elif booking.booking_status == "CHECKED_OUT" %}
+                    <span class="muted">Guest checked out.</span>
+                {% elif booking.booking_status == "CANCELLED" %}
+                    <span class="muted">Booking cancelled.</span>
+                {% endif %}
+            </div>
+            {% if booking.booking_status == "CHECKED_IN" and booking.deposit_balance > 0 %}
+                <p class="muted">Deposit refund pending: ₹{{ booking.deposit_balance|floatformat:2 }}. This does not prevent checkout.</p>
+            {% endif %}
+        </div>
+        </div>
+    </details>
+    {% empty %}
+    <div class="panel empty">No bookings found.</div>
+    {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<style>
+.wrap{max-width:700px;margin:25px auto;padding:15px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px}
+.field{margin:15px 0}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field input,.field select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:8px}
+.errorlist{color:#b42318}
+.actions{display:flex;gap:10px;margin-top:20px}
+.btn{padding:11px 16px;border:0;border-radius:8px;text-decoration:none;cursor:pointer;font-weight:600}
+.primary{background:#2457d6;color:#fff}
+.secondary{background:#eef2f8;color:#23314d}
+</style>
+
+<div class="wrap">
+    <div class="card">
+        <h1>{{ page_title|default:"Room Details" }}</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+
+            <div class="actions">
+                <button class="btn primary" type="submit">Save Room</button>
+                <a class="btn secondary" href="{% url 'rooms_page' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
