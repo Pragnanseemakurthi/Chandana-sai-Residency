@@ -25,6 +25,10 @@ Compose builds the web image, waits for PostgreSQL to become ready, applies data
 
 The Compose configuration supplies the database host as `db` and enables Django debug mode for local development. The application uses the database credentials and secret from `.env` when provided.
 
+## Vercel deployment
+
+When deployed on Vercel, `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are added to Django's allowed hosts automatically. For a custom domain, add it to `DJANGO_ALLOWED_HOSTS` in the Vercel project environment variables as a comma-separated hostname (without `https://`).
+
 ## Common commands
 
 Run these from the repository folder:
