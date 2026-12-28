@@ -6,69 +6,12 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    --content-surface: rgba(228, 243, 255, .46);
-    background-color: #f3f5f8;
-    background-image:
-        linear-gradient(135deg, rgba(23, 43, 77, .24), rgba(22, 107, 85, .12)),
-        url("../images/backgrounds/dashboard.jpg");
-    background-position: center;
-    background-size: cover;
-    background-attachment: fixed;
+    background: #f3f5f8;
     color: #202b3c;
 }
 
-body.page-rooms_page,
-body.page-room_create,
-body.page-room_edit {
-    --content-surface: rgba(255, 242, 216, .48);
-    background-image:
-        linear-gradient(135deg, rgba(110, 68, 48, .24), rgba(35, 77, 110, .12)),
-        url("../images/backgrounds/rooms.jpg");
-}
-
-body.page-bookings_page {
-    --content-surface: rgba(242, 235, 255, .48);
-    background-image:
-        linear-gradient(135deg, rgba(46, 49, 107, .24), rgba(111, 55, 82, .12)),
-        url("../images/backgrounds/bookings.jpg");
-}
-
-body.page-booking_create,
-body.page-booking_edit {
-    --content-surface: rgba(229, 244, 255, .48);
-    background-image:
-        linear-gradient(135deg, rgba(74, 50, 94, .24), rgba(23, 74, 95, .12)),
-        url("../images/backgrounds/booking-form.jpg");
-}
-
-body.page-payments_page,
-body.page-payment_create,
-body.page-payment_detail {
-    --content-surface: rgba(223, 247, 250, .48);
-    background-image:
-        linear-gradient(135deg, rgba(20, 79, 103, .24), rgba(36, 87, 160, .12)),
-        url("../images/backgrounds/payments.jpg");
-}
-
-body.page-deposit_transactions_page,
-body.page-deposit_transaction_create,
-body.page-refund_security_deposit {
-    --content-surface: rgba(255, 242, 213, .48);
-    background-image:
-        linear-gradient(135deg, rgba(119, 69, 31, .24), rgba(65, 74, 40, .12)),
-        url("../images/backgrounds/deposits.jpg");
-}
-
-body.page-guests_page,
-body.page-guest_detail {
-    --content-surface: rgba(255, 231, 239, .48);
-    background-image:
-        linear-gradient(135deg, rgba(107, 45, 72, .24), rgba(69, 59, 107, .12)),
-        url("../images/backgrounds/guests.jpg");
-}
-
 .topbar {
-    background: linear-gradient(110deg, #172b4d, #304d76 58%, #60456f);
+    background: #172b4d;
     color: white;
     padding: 17px 26px;
     display: flex;
@@ -108,11 +51,10 @@ body.page-guest_detail {
 
 .sidebar {
     width: 225px;
-    background: rgba(255, 255, 255, .86);
+    background: white;
     padding: 22px 14px;
     border-right: 1px solid #e6eaf0;
     flex-shrink: 0;
-    backdrop-filter: blur(12px);
 }
 
 .sidebar a {
@@ -126,22 +68,16 @@ body.page-guest_detail {
 }
 
 .sidebar a:hover {
-    background: linear-gradient(100deg, #e0f2fe, #f3e8ff);
-    color: #4c1d95;
+    background: #edf3f9;
+    color: #176b55;
 }
 
 .content {
     padding: 28px;
-    flex: 1;
-    width: auto;
+    width: 100%;
     min-width: 0;
     max-width: 1400px;
-    margin: 18px;
-    border: 1px solid rgba(255, 255, 255, .7);
-    border-radius: 20px;
-    background: var(--content-surface);
-    box-shadow: 0 16px 42px rgba(23, 43, 77, .12);
-    backdrop-filter: blur(7px);
+    margin: 0 auto;
 }
 
 .page-heading {
@@ -164,13 +100,8 @@ body.page-guest_detail {
     margin-bottom: 24px;
 }
 
-.cards > .card:nth-child(4n + 1) { border-top: 4px solid #4484d8; }
-.cards > .card:nth-child(4n + 2) { border-top: 4px solid #2e9b70; }
-.cards > .card:nth-child(4n + 3) { border-top: 4px solid #dc8a39; }
-.cards > .card:nth-child(4n) { border-top: 4px solid #8b5fc4; }
-
 .card, .panel {
-    background: rgba(255, 255, 255, .96);
+    background: white;
     padding: 21px;
     border-radius: 12px;
     border: 1px solid #e9edf2;
@@ -334,8 +265,8 @@ input[type="number"]::-webkit-outer-spin-button {
     display: flex;
     min-width: 140px;
     align-items: center;
-    gap: 8px;
-    padding: 12px 16px;
+    gap: 10px;
+    padding: 10px 14px;
     border: 1px solid #cbd5e1;
     border-radius: 10px;
     background: #fff;
@@ -370,6 +301,36 @@ input[type="number"]::-webkit-outer-spin-button {
     padding: 0;
     border: 0;
     opacity: 0;
+}
+
+.payment-method-icon {
+    display: grid;
+    width: 42px;
+    height: 34px;
+    flex: 0 0 42px;
+    place-items: center;
+    border-radius: 7px;
+}
+
+.cash-icon {
+    background: #dcfce7;
+    color: #167044;
+}
+
+.cash-icon svg {
+    width: 26px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.upi-icon {
+    background: #ede9fe;
+    color: #5b21b6;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .04em;
 }
 
 .footer {
@@ -429,10 +390,6 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 @media(max-width: 760px) {
-    body {
-        background-attachment: scroll;
-    }
-
     .layout {
         display: block;
     }
@@ -454,7 +411,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
     .content {
         padding: 17px;
-        margin: 10px;
     }
 
     .page-heading h1 {
@@ -467,5 +423,200 @@ input[type="number"]::-webkit-outer-spin-button {
 
     .brand-name {
         font-size: 17px;
+    }
+}
+
+body.app-shell {
+    --content-surface: rgba(228, 243, 255, .46);
+    min-height: 100vh;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background-color: #f3f5f8;
+    background-image:
+        linear-gradient(135deg, rgba(23, 43, 77, .24), rgba(22, 107, 85, .12)),
+        url("../images/backgrounds/dashboard.jpg");
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+body.app-shell.page-rooms_page,
+body.app-shell.page-room_create,
+body.app-shell.page-room_edit,
+body.app-shell.page-toggle_room_maintenance,
+body.app-shell.page-deactivate_room {
+    --content-surface: rgba(255, 242, 216, .48);
+    background-image:
+        linear-gradient(135deg, rgba(110, 68, 48, .24), rgba(35, 77, 110, .12)),
+        url("../images/backgrounds/rooms.jpg");
+}
+
+body.app-shell.page-bookings_page,
+body.app-shell.page-check_in_booking,
+body.app-shell.page-check_out_booking {
+    --content-surface: rgba(242, 235, 255, .48);
+    background-image:
+        linear-gradient(135deg, rgba(46, 49, 107, .24), rgba(111, 55, 82, .12)),
+        url("../images/backgrounds/bookings.jpg");
+}
+
+body.app-shell.page-booking_create,
+body.app-shell.page-booking_edit {
+    --content-surface: rgba(229, 244, 255, .48);
+    background-image:
+        linear-gradient(135deg, rgba(74, 50, 94, .24), rgba(23, 74, 95, .12)),
+        url("../images/backgrounds/booking-form.jpg");
+}
+
+body.app-shell.page-payments_page,
+body.app-shell.page-payment_create,
+body.app-shell.page-payment_detail {
+    --content-surface: rgba(223, 247, 250, .48);
+    background-image:
+        linear-gradient(135deg, rgba(20, 79, 103, .24), rgba(36, 87, 160, .12)),
+        url("../images/backgrounds/payments.jpg");
+}
+
+body.app-shell.page-deposit_transactions_page,
+body.app-shell.page-deposit_transaction_create,
+body.app-shell.page-refund_security_deposit {
+    --content-surface: rgba(255, 242, 213, .48);
+    background-image:
+        linear-gradient(135deg, rgba(119, 69, 31, .24), rgba(65, 74, 40, .12)),
+        url("../images/backgrounds/deposits.jpg");
+}
+
+body.app-shell.page-guests_page,
+body.app-shell.page-guest_detail {
+    --content-surface: rgba(255, 231, 239, .48);
+    background-image:
+        linear-gradient(135deg, rgba(107, 45, 72, .24), rgba(69, 59, 107, .12)),
+        url("../images/backgrounds/guests.jpg");
+}
+
+.app-shell .topbar {
+    background: linear-gradient(110deg, #172b4d, #304d76 58%, #60456f);
+    border-bottom: 3px solid #e4bf70;
+}
+
+.app-shell .brand {
+    display: block;
+}
+
+.app-shell .brand-name {
+    color: #f4d99f;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    font-size: 18px;
+    letter-spacing: .08em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+}
+
+.app-shell .brand-subtitle {
+    color: #f4d99f;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+
+.app-shell .sidebar {
+    background: rgba(255, 255, 255, .86);
+    box-shadow: 5px 0 22px rgba(24, 39, 75, .08);
+    backdrop-filter: blur(12px);
+}
+
+.app-shell .sidebar a {
+    transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+.app-shell .sidebar a:hover {
+    background: linear-gradient(100deg, #e0f2fe, #f3e8ff);
+    color: #4c1d95;
+}
+
+body.app-shell.page-dashboard .sidebar a[href="/"],
+body.app-shell.page-rooms_page .sidebar a[href="/rooms/"],
+body.app-shell.page-room_create .sidebar a[href="/rooms/"],
+body.app-shell.page-room_edit .sidebar a[href="/rooms/"],
+body.app-shell.page-toggle_room_maintenance .sidebar a[href="/rooms/"],
+body.app-shell.page-deactivate_room .sidebar a[href="/rooms/"],
+body.app-shell.page-bookings_page .sidebar a[href="/bookings/"],
+body.app-shell.page-booking_create .sidebar a[href="/bookings/"],
+body.app-shell.page-booking_edit .sidebar a[href="/bookings/"],
+body.app-shell.page-check_in_booking .sidebar a[href="/bookings/"],
+body.app-shell.page-check_out_booking .sidebar a[href="/bookings/"],
+body.app-shell.page-payments_page .sidebar a[href="/payments/"],
+body.app-shell.page-payment_create .sidebar a[href="/payments/"],
+body.app-shell.page-payment_detail .sidebar a[href="/payments/"],
+body.app-shell.page-deposit_transactions_page .sidebar a[href="/deposits/"],
+body.app-shell.page-deposit_transaction_create .sidebar a[href="/deposits/"],
+body.app-shell.page-refund_security_deposit .sidebar a[href="/deposits/"],
+body.app-shell.page-guests_page .sidebar a[href="/guests/"],
+body.app-shell.page-guest_detail .sidebar a[href="/guests/"] {
+    background: linear-gradient(105deg, #dbeafe, #ede9fe 55%, #f3e8ff);
+    color: #4c1d95;
+    box-shadow: none;
+}
+
+.app-shell .content {
+    flex: 1;
+    width: auto;
+    margin: 18px;
+    border: 1px solid rgba(255, 255, 255, .7);
+    border-radius: 20px;
+    background: var(--content-surface);
+    box-shadow: 0 16px 42px rgba(23, 43, 77, .12);
+    backdrop-filter: blur(7px);
+}
+
+.app-shell .content h1,
+.app-shell .content h2 {
+    color: #243554;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+.app-shell .content .card:not(.room-type-deluxe):not(.room-type-suite),
+.app-shell .content .panel {
+    border-color: rgba(255, 255, 255, .84);
+    box-shadow: 0 8px 24px rgba(23, 43, 77, .12);
+}
+
+.app-shell .content .metrics > .metric:nth-child(4n + 1) {
+    border-top: 4px solid #4f73d9;
+}
+
+.app-shell .content .metrics > .metric:nth-child(4n + 2) {
+    border-top: 4px solid #27966b;
+}
+
+.app-shell .content .metrics > .metric:nth-child(4n + 3) {
+    border-top: 4px solid #d88a37;
+}
+
+.app-shell .content .metrics > .metric:nth-child(4n) {
+    border-top: 4px solid #9160c5;
+}
+
+.app-shell .content table th {
+    background: linear-gradient(100deg, #e9efff, #f2eaff);
+    color: #34456b;
+}
+
+.app-shell .footer {
+    color: #45546b;
+    font-weight: 700;
+}
+
+@media (max-width: 760px) {
+    body.app-shell {
+        background-attachment: scroll;
+    }
+
+    .app-shell .content {
+        background: var(--content-surface);
+        margin: 10px;
+    }
+
+    .app-shell .brand-name {
+        font-size: 16px;
     }
 }

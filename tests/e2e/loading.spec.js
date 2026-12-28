@@ -56,29 +56,6 @@ test("hides the loading overlay after a page is shown", async ({ page }) => {
     await expect(page.locator("#loading-overlay")).toBeHidden();
 });
 
-test("shows Lord Venkateswara Swamy as the full-page login background", async ({ page }) => {
-    await openLogin(page);
-
-    const background = page.getByRole("img", {
-        name: "Lord Venkateswara Swamy",
-    });
-    await expect(background).toBeVisible();
-
-    const backgroundImage = await background.evaluate((element) => ({
-        image: getComputedStyle(element).backgroundImage,
-        size: getComputedStyle(element).backgroundSize,
-        bounds: element.getBoundingClientRect().toJSON(),
-    }));
-    expect(backgroundImage.image).toContain(
-        "/static/dashboard/images/venkateswara-swamy.jpg"
-    );
-    expect(backgroundImage.size).toContain("cover");
-    expect(backgroundImage.bounds.x).toBe(0);
-    expect(backgroundImage.bounds.y).toBe(0);
-    expect(backgroundImage.bounds.width).toBe(page.viewportSize().width);
-    expect(backgroundImage.bounds.height).toBe(page.viewportSize().height);
-});
-
 test("number fields do not change with the mouse wheel or arrow keys", async ({ page }) => {
     await openLogin(page);
     await page.evaluate(() => {

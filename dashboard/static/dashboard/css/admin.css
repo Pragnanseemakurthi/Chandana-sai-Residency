@@ -31,13 +31,7 @@
 }
 
 body {
-    background-color: var(--body-bg);
-    background-image:
-        linear-gradient(135deg, rgba(23, 43, 77, .25), rgba(74, 47, 94, .12)),
-        url("../images/backgrounds/admin.jpg");
-    background-position: center;
-    background-size: cover;
-    background-attachment: fixed;
+    background: var(--body-bg);
 }
 
 input[type="number"] {
@@ -110,13 +104,6 @@ input[type="number"]::-webkit-outer-spin-button {
     letter-spacing: .07em;
 }
 
-#site-location {
-    margin-top: 2px;
-    color: #d5dce7;
-    font-size: 11px;
-    letter-spacing: .12em;
-}
-
 #user-tools {
     font-size: 13px;
 }
@@ -144,8 +131,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
 #content {
     padding: 28px 32px;
-    background: rgba(230, 241, 255, .48);
-    backdrop-filter: blur(6px);
 }
 
 #content h1 {
@@ -252,5 +237,57 @@ body.login #container {
 
     #content {
         padding: 20px 16px;
+    }
+}
+
+body:not(.login) {
+    background-color: #e5eaf5;
+    background-image:
+        linear-gradient(125deg, rgba(23, 43, 77, .5), rgba(91, 33, 182, .3)),
+        url("../images/backgrounds/admin.jpg");
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+body:not(.login) #header {
+    background: linear-gradient(110deg, #172b4d, #304d76 58%, #60456f);
+    border-bottom: 3px solid #e4bf70;
+}
+
+body:not(.login) #site-name a::after {
+    content: "Aswaraopet";
+    display: block;
+    margin-top: 2px;
+    color: inherit;
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: .04em;
+}
+
+body:not(.login) #site-name a {
+    color: #f4d99f;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+}
+
+body:not(.login) #content {
+    background: rgba(248, 250, 252, .62);
+    backdrop-filter: blur(3px);
+}
+
+body:not(.login) .module {
+    border-top: 4px solid #6b5bd2;
+    box-shadow: 0 8px 24px rgba(23, 43, 77, .12);
+}
+
+body:not(.login) #nav-sidebar .current-app .section:link,
+body:not(.login) #nav-sidebar .current-app .section:visited {
+    background: linear-gradient(105deg, #dbeafe, #ede9fe 55%, #f3e8ff);
+    color: #4c1d95;
+}
+
+@media (max-width: 767px) {
+    body:not(.login) {
+        background-attachment: scroll;
     }
 }

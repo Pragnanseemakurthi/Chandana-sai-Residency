@@ -367,8 +367,23 @@ def bookings_page(request):
     for booking in bookings:
         booking.whatsapp_message_url = booking_whatsapp_url(booking)
 
+    created_booking_id = request.session.pop("created_booking_id", None)
+    created_booking = None
+    if created_booking_id is not None:
+        created_booking = (
+            Booking.objects.select_related("room").prefetch_related(
+                "payments",
+                "deposit_transactions",
+            ).filter(pk=created_booking_id).first()
+        )
+        if created_booking:
+            created_booking.whatsapp_message_url = booking_whatsapp_url(
+                created_booking
+            )
+
     context = {
         "bookings": bookings,
+        "created_booking": created_booking,
         "search": search,
         "selected_status": selected_status,
         "status_choices": Booking.BOOKING_STATUS,
@@ -443,6 +458,7 @@ def booking_create(request):
                     request,
                     "Booking created successfully.",
                 )
+                request.session["created_booking_id"] = booking.pk
                 return redirect("bookings_page")
 
             except ValidationError as error:

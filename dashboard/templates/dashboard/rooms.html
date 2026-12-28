@@ -18,6 +18,8 @@
 .btn{padding:8px 11px;border-radius:7px;text-decoration:none;border:0;cursor:pointer;background:#eef2f8;color:#23314d;font-weight:600;font-size:13px}
 .primary{background:#c4b5fd;color:#312e81}
 .primary:hover{background:#b8a7f7}
+.btn.room-add-button{background:#7656b5;color:#fff;padding:12px 16px;font-size:15px}
+.btn.room-add-button:hover{background:#62449d}
 .warning{background:#fff1d6;color:#8a4b08}
 .danger{background:#fee4e2;color:#b42318}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -29,7 +31,7 @@
         <div>
             <h1>Rooms</h1>
         </div>
-        <a class="btn primary" href="{% url 'room_create' %}">+ Add Room</a>
+        <a class="btn primary room-add-button" href="{% url 'room_create' %}">+ Add Room</a>
     </div>
 
     <div class="grid">
@@ -41,12 +43,12 @@
 
             {% if item.current_booking %}
                 <p><strong>Current guest:</strong> {{ item.current_booking.guest_name }} <span class="muted">· {{ item.current_booking.phone_number }}</span></p>
-                <p class="muted">Since {{ item.current_booking.check_in_at|date:"d M Y, h:i A" }}</p>
+                <p class="muted">{{ item.current_booking.check_in_at|date:"d M Y, h:i A" }}</p>
             {% elif item.next_booking %}
                 <p><strong>Upcoming:</strong> {{ item.next_booking.guest_name }} <span class="muted">· {{ item.next_booking.phone_number }}</span></p>
                 <p class="muted">Arrival {{ item.next_booking.check_in|date:"d M Y" }}</p>
             {% else %}
-                <p class="muted">No current or upcoming booking shown.</p>
+                <p class="muted">No booking currently.</p>
             {% endif %}
 
             <div class="actions">

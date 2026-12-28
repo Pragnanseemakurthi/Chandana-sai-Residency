@@ -9,13 +9,13 @@
 
     <title>{% block title %}Chandana Sai Residency{% endblock %}</title>
 
-    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}">
     <script src="{% static 'dashboard/js/script.js' %}" defer></script>
 
     {% block extra_head %}{% endblock %}
 </head>
 
-<body class="page-{{ request.resolver_match.url_name|default:'dashboard' }}">
+<body class="app-shell page-{{ request.resolver_match.url_name|default:'dashboard' }}">
 {% include "dashboard/loading_overlay.html" %}
 <header class="topbar">
     <div class="brand">
@@ -55,7 +55,7 @@
 
         <footer class="footer">
             © {% now "Y" %} Chandana Sai Residency
-            · Lodge Management System
+            · Aswaraopet · Lodge Management System
         </footer>
     </main>
 </div>

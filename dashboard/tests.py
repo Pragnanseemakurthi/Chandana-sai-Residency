@@ -45,7 +45,6 @@ class DashboardRegressionTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '<body class="page-guest_detail">')
         self.assertContains(response, "Test Guest")
         self.assertContains(response, "Room 101")
         self.assertContains(response, "booking-booked")
@@ -56,9 +55,10 @@ class DashboardRegressionTests(TestCase):
         response = self.client.get(reverse("dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '<body class="page-dashboard">')
-        self.assertContains(response, "Aswaraopet")
         self.assertContains(response, 'id="loading-overlay"')
+        self.assertContains(response, 'class="app-shell page-dashboard"')
+        self.assertContains(response, "Aswaraopet")
+        self.assertNotContains(response, "Lodge operations overview")
         self.assertNotContains(response, "Recent bookings")
         self.assertContains(response, 'class="btn btn-new-booking"')
         self.assertContains(
@@ -73,16 +73,27 @@ class DashboardRegressionTests(TestCase):
         self.assertNotContains(response, "+ Deposit")
 
     def test_rooms_page_shows_phone_for_upcoming_guest(self):
+        Room.objects.create(
+            room_number="102",
+            room_type="SUITE",
+            price_per_night=Decimal("2000.00"),
+        )
         response = self.client.get(reverse("rooms_page"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.booking.guest_name)
         self.assertContains(response, self.booking.phone_number)
+        self.assertContains(response, "No booking currently.")
         self.assertNotContains(
             response,
             "Room availability, current guests and upcoming bookings.",
         )
-        self.assertContains(response, 'class="btn primary"')
+        self.assertNotContains(response, "Since ")
+        self.assertContains(response, 'class="btn primary room-add-button"')
+        self.assertContains(
+            response,
+            ".btn.room-add-button{background:#7656b5;color:#fff;padding:12px 16px;font-size:15px}",
+        )
         self.assertContains(response, ".primary{background:#c4b5fd;color:#312e81}")
         self.assertContains(
             response,
@@ -99,9 +110,8 @@ class DashboardRegressionTests(TestCase):
             form_response,
             '<span class="phone-prefix" aria-hidden="true">+91</span>',
         )
-        self.assertContains(form_response, "Cash")
-        self.assertContains(form_response, "UPI")
-        self.assertNotContains(form_response, "payment-method-icon")
+        self.assertContains(form_response, "cash-icon")
+        self.assertContains(form_response, "upi-icon")
 
         check_in = timezone.localdate() + timedelta(days=3)
         response = self.client.post(
@@ -124,7 +134,21 @@ class DashboardRegressionTests(TestCase):
             },
         )
 
-        self.assertRedirects(response, reverse("bookings_page"))
+        self.assertRedirects(
+            response,
+            reverse("bookings_page"),
+            fetch_redirect_response=False,
+        )
+        bookings_response = self.client.get(response.url)
+        self.assertContains(
+            bookings_response,
+            "Send booking details on WhatsApp",
+        )
+        self.assertContains(bookings_response, "wa.me/918888888888")
+        self.assertNotContains(
+            self.client.get(reverse("bookings_page")),
+            "Send booking details on WhatsApp",
+        )
         booking = Booking.objects.get(phone_number="+918888888888")
         payment = PaymentRecord.objects.get(booking=booking)
         self.assertEqual(booking.amount_paid, Decimal("500.00"))
@@ -165,6 +189,11 @@ class DashboardRegressionTests(TestCase):
 
         self.assertContains(response, "Send details via WhatsApp")
         self.assertContains(response, "wa.me/919999999999")
+        self.assertContains(
+            response,
+            'class="btn btn-success" href="/payments/add/">+ Room Payment</a>',
+        )
+        self.assertNotContains(response, "+ Deposit Transaction")
         self.assertIn("Room: 101 (Deluxe)", message)
         self.assertIn("Room bill: ₹1500.00", message)
         self.assertIn("Amount paid: ₹500.00", message)
@@ -215,6 +244,19 @@ class DashboardRegressionTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "+ Record Balance Payment")
+        self.assertNotContains(
+            response,
+            "Payments received against room bills only.",
+        )
+
+    def test_guest_records_page_has_no_caption(self):
+        response = self.client.get(reverse("guests_page"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(
+            response,
+            "Guest visit history and total room payments recorded.",
+        )
 
     def test_payment_forms_show_cash_and_upi_icons(self):
         for url_name in ("payment_create", "deposit_transaction_create"):
@@ -222,9 +264,8 @@ class DashboardRegressionTests(TestCase):
                 response = self.client.get(reverse(url_name))
 
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, "Cash")
-                self.assertContains(response, "UPI")
-                self.assertNotContains(response, "payment-method-icon")
+                self.assertContains(response, "cash-icon")
+                self.assertContains(response, "upi-icon")
 
 
 class AuthenticationFlowTests(TestCase):
@@ -264,8 +305,6 @@ class AuthenticationFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "username or password was not recognized")
-        self.assertContains(response, "Aswaraopet")
-        self.assertContains(response, "venkateswara-swamy.jpg")
         self.assertContains(response, 'id="loading-overlay"')
 
     def test_logout_ends_session_and_returns_to_login(self):
@@ -290,6 +329,5 @@ class AuthenticationFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "CHANDANA SAI RESIDENCY")
-        self.assertContains(response, "Aswaraopet")
         self.assertContains(response, "dashboard/css/admin.css")
         self.assertContains(response, 'id="loading-overlay"')

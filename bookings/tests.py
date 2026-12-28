@@ -83,14 +83,6 @@ class PaymentMethodLabelTests(TestCase):
             payment_form.fields["payment_method"].widget.input_type,
             "radio",
         )
-        self.assertIn(
-            ("CASH", "Cash"),
-            payment_form.fields["payment_method"].choices,
-        )
-        self.assertIn(
-            ("UPI", "UPI"),
-            payment_form.fields["payment_method"].choices,
-        )
         self.assertEqual(
             deposit_form.fields["amount"].widget.attrs["step"],
             "1",

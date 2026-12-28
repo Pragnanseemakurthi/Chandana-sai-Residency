@@ -3,6 +3,17 @@
     {% if option.data.value %}
     <label class="payment-method-option">
         {{ option.tag }}
+        {% if option.data.value == "CASH" %}
+        <span class="payment-method-icon cash-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 24" focusable="false">
+                <rect x="1" y="1" width="30" height="22" rx="3"></rect>
+                <circle cx="16" cy="12" r="4"></circle>
+                <path d="M5 6h3M24 18h3"></path>
+            </svg>
+        </span>
+        {% else %}
+        <span class="payment-method-icon upi-icon" aria-hidden="true">UPI</span>
+        {% endif %}
         <span>{{ option.choice_label }}</span>
     </label>
     {% endif %}
